@@ -657,6 +657,7 @@ export interface UnifiedAtlasMapProps {
     hex: string;
     builtInColor: string;
   }) => Promise<void>;
+  onWorldProjectionModeChange?: (mode: 'globe' | 'atlas') => void;
   onScrollToContent?: () => void;
 }
 
@@ -690,6 +691,7 @@ export function UnifiedAtlasMap({
   colorOverrides = {},
   onPreviewColor,
   onSaveCountryColor,
+  onWorldProjectionModeChange,
   onScrollToContent: _onScrollToContent,
 }: UnifiedAtlasMapProps) {
   const { isOwner } = useAuth();
@@ -710,18 +712,21 @@ export function UnifiedAtlasMap({
   // Bottom-right Modern Borders toggle (now includes US states + Greenland!)
   const [showModernBorders, setShowModernBorders] = useState(false);
 
-  // Independent layer toggles for Provinces/Realms view (default: Worldly Realms + Characters + Additional Names)
+  // Independent layer toggles for Provinces/Realms view
   const [showCanadianProvinces, setShowCanadianProvinces] = useState(false);
   const [showGlobalProvinces, setShowGlobalProvinces] = useState(false);
   const [showRegionStatesLayer, setShowRegionStatesLayer] = useState(false);
   const [showWorldlyRealms, setShowWorldlyRealms] = useState(true);
   const [showRealmCharacters, setShowRealmCharacters] = useState(true);
   const [showAdditionalScripts, setShowAdditionalScripts] = useState(false);
-  const [showAdditionalNames, setShowAdditionalNames] = useState(true);
+  const [showAdditionalNames, setShowAdditionalNames] = useState(false);
   const [showSimplifiedRealms, setShowSimplifiedRealms] = useState(false);
   const worldGlobeRef = useRef<WorldProvincesGlobeHandle | null>(null);
   const [worldProjectionMode, setWorldProjectionMode] = useState<'globe' | 'atlas'>('globe');
   const [worldGlobeZoom, setWorldGlobeZoom] = useState(ACTIVE_DEFAULT_GLOBE_VIEW.zoom);
+  useEffect(() => {
+    onWorldProjectionModeChange?.(worldProjectionMode);
+  }, [onWorldProjectionModeChange, worldProjectionMode]);
   const handleWorldGlobeZoomChange = useCallback((z: number) => {
     setWorldGlobeZoom((prev) => (Math.abs(prev - z) < 0.04 ? prev : z));
   }, []);

@@ -26,14 +26,23 @@ export function AtlasTitleBanner({ onHome }: { onHome: () => void }) {
       <button
         type="button"
         onClick={onHome}
-        className="pointer-events-auto group flex items-center bg-[#FAF8F4]/92 hover:bg-[#FAF8F4] backdrop-blur-md border border-[#B8AD9D] rounded-[3px] px-5 sm:px-7 py-2.5 shadow-md transition-colors cursor-pointer"
+        className="pointer-events-auto group flex items-center bg-[#FAF8F4]/92 hover:bg-[#FAF8F4] backdrop-blur-md border border-[#B8AD9D] rounded-[3px] px-3 sm:px-4 py-2 shadow-md transition-colors cursor-pointer"
       >
-        <span className="flex items-center gap-2.5">
-          <span className="h-[1.5px] w-4 sm:w-6 bg-[#A61C1C]" aria-hidden="true" />
-          <span className="font-display text-lg sm:text-[22px] font-bold tracking-tight text-[#1A1816] leading-none whitespace-nowrap">
-            Continental Realms
+        <span className="flex items-start gap-1">
+          <span className="flex h-[18px] sm:h-[22px] items-center" aria-hidden="true">
+            <span className="h-[1.5px] w-4 sm:w-6 bg-[#A61C1C]" />
           </span>
-          <span className="h-[1.5px] w-4 sm:w-6 bg-[#4B2E6B]" aria-hidden="true" />
+          <span className="flex flex-col items-center gap-0.5">
+            <span className="font-display text-lg sm:text-[22px] font-bold tracking-tight text-[#1A1816] leading-none whitespace-nowrap">
+              Orbis Terrarvm
+            </span>
+            <span className="font-display text-[13px] sm:text-[15px] italic text-[#524B43] leading-tight whitespace-nowrap">
+              Continental Realms of the World
+            </span>
+          </span>
+          <span className="flex h-[18px] sm:h-[22px] items-center" aria-hidden="true">
+            <span className="h-[1.5px] w-4 sm:w-6 bg-[#A61C1C]" />
+          </span>
         </span>
       </button>
     </div>

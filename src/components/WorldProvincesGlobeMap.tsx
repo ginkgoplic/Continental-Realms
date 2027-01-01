@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import type { FilterSpecification, GeoJSONSource, MapMouseEvent } from 'maplibre-gl';
+import type { Feature, Geometry, Position } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { X } from 'lucide-react';
 import { publicUrl } from '../utils/publicUrl';
@@ -54,19 +55,13 @@ export interface DefaultGlobeView {
 }
 
 export const DEFAULT_GLOBE_VIEWS: DefaultGlobeView[] = [
-  { id: 'sinai', label: 'Sinai', center: [33.8, 29.0], zoom: 2.0 },
-  { id: 'africa', label: 'Africa', center: [19.0, 2.0], zoom: 2.0 },
-  { id: 'asia-alcheringa', label: 'Asia & Alcheringa', center: [96.0, 26.0], zoom: 1.75 },
-  { id: 'north-america', label: 'North America', center: [-96.0, 48.0], zoom: 2.05 },
-  { id: 'americas-caribbean', label: 'Caribbea & Americas', center: [-76.0, 15.0], zoom: 1.85 },
-  { id: 'south-america', label: 'South America', center: [-60.0, -21.0], zoom: 2.0 },
-  { id: 'atlantica', label: 'Atlantica', center: [-18.0, -6.0], zoom: 1.85 },
   {
-    id: 'alcheringa-moana-hukaroa',
-    label: 'Alcheringa, Moana & Hukaroa',
-    center: [168.0, -38.0],
-    zoom: 1.6,
+    id: 'africa-asia-sweep',
+    label: 'Africa to Pulantara',
+    center: [62.0, 8.0],
+    zoom: 1.7,
   },
+  { id: 'americas', label: 'Americas', center: [-87.0, 15.0], zoom: 1.85 },
 ];
 
 const VIEW_INDEX_STORAGE_KEY = 'continental_realms_default_view_idx';
@@ -958,25 +953,32 @@ export const WorldProvincesGlobeMap = forwardRef<
       }
       const overrideSrc = map.getSource('realms-selected-override-src') as GeoJSONSource | undefined;
       if (overrideSrc) {
+        const overrideFeatures: Feature<Geometry>[] = [];
         if (excludeNg && dataRef.current.realmsData) {
           const r13 = dataRef.current.realmsData.fills.features.find(
             (f) => String(f.properties?.id ?? '') === 'realm-13'
           );
-          overrideSrc.setData({
-            type: 'FeatureCollection',
-            features: r13
-              ? [
-                  {
-                    type: 'Feature',
-                    properties: r13.properties,
-                    geometry: filterAfroeurasiaRealmGeometry(r13.geometry),
-                  },
-                ]
-              : [],
-          });
-        } else {
-          overrideSrc.setData({ type: 'FeatureCollection', features: [] });
+          if (r13) {
+            overrideFeatures.push({
+              type: 'Feature',
+              properties: r13.properties,
+              geometry: filterAfroeurasiaRealmGeometry(r13.geometry),
+            });
+          }
         }
+        if (ids.includes('realm-19')) {
+          const polarCapRing: Position[] = [];
+          for (let lon = -180; lon <= 180; lon += 10) {
+            polarCapRing.push([lon, -85]);
+          }
+          polarCapRing.push([180, -90], [-180, -90], [-180, -85]);
+          overrideFeatures.push({
+            type: 'Feature',
+            properties: { id: 'realm-19', hukaroaPoleCap: true },
+            geometry: { type: 'Polygon', coordinates: [polarCapRing] },
+          });
+        }
+        overrideSrc.setData({ type: 'FeatureCollection', features: overrideFeatures });
       }
     } catch {
       // ignore if layer not yet ready
@@ -2267,6 +2269,7 @@ export const WorldProvincesGlobeMap = forwardRef<
           id: 'realms-selected-override-line',
           type: 'line',
           source: 'realms-selected-override-src',
+          filter: ['!', ['to-boolean', ['get', 'hukaroaPoleCap']]],
           layout: { visibility: 'none', 'line-join': 'round', 'line-cap': 'round' },
           paint: {
             'line-color': '#B31B1B',

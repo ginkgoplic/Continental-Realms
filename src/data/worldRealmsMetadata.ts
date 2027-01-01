@@ -165,7 +165,7 @@ export const MACRO_REALM_LABELS: MacroRealmLabelMeta[] = [
     center: [-84.5, 8.6],
     realmIds: ['realm-16', 'realm-17', 'realm-18'],
     description:
-      'Umbrella label uniting Ayotlān (North America), Caribbea (La Taína), and Pachasí (South America). Abya Yala ("land in its full maturity") comes from the [Guna](https://en.wikipedia.org/wiki/Guna_language) language of Panama and Colombia and is widely used by Indigenous peoples across the hemisphere to refer to the Americas.',
+      'Umbrella label uniting Ayotlān (North America), Caribbea (La Taína), and Pachasy (South America). Abya Yala ("land in its full maturity") comes from the [Guna](https://en.wikipedia.org/wiki/Guna_language) language of Panama and Colombia and is widely used by Indigenous peoples across the hemisphere to refer to the Americas.',
     hanziNote:
       '美洲 (*Měizhōu*, "America / Beautiful Continent"): the standard term currently used in Chinese to mean the Americas, derived from *Yàměilìjiā* (亞美利加, a phonetic rendering of "America" via 美 *měi*, "beautiful").',
   },
@@ -920,7 +920,7 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     hanzi: '南州',
     englishNames: ['Azania'],
     displayLabel: 'oMZANSI',
-    center: [24.2, -25.8],
+    center: [24.2, -23.8],
     nativeAnchors: [
       {
         text: 'oMzansi',
@@ -942,7 +942,7 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
       },
     ],
     etymology:
-      'Built from [Xhosa](https://en.wikipedia.org/wiki/Xhosa_language) *umzantsi* ("south"), widely embraced as an endonym for South Africa, prefixed with *o-*, evoking the place-forming *o-* prefix prominent across Namibian Bantu languages—such as [Oshiwambo](https://en.wikipedia.org/wiki/Ovambo_language) and [Otjiherero](https://en.wikipedia.org/wiki/Herero_language)—in well-known place names like [Okahandja](https://en.wikipedia.org/wiki/Okahandja), [Otjiwarongo](https://en.wikipedia.org/wiki/Otjiwarongo), [Oshakati](https://en.wikipedia.org/wiki/Oshakati), [Ondangwa](https://en.wikipedia.org/wiki/Ondangwa), [Omaruru](https://en.wikipedia.org/wiki/Omaruru), [Oshikoto](https://en.wikipedia.org/wiki/Oshikoto_Region), [Omusati](https://en.wikipedia.org/wiki/Omusati_Region), [Oshana](https://en.wikipedia.org/wiki/Oshana_Region), and [Otjomuise](https://en.wikipedia.org/wiki/Windhoek) (Windhoek). It sits alongside Namibia’s broader linguistic landscape, notably [Khoekhoegowab](https://en.wikipedia.org/wiki/Khoekhoe_language) (also called *Nama-Damara* or *Nama/Damara/Haiǁom*, Namibia’s most widely spoken Khoe-Kwadi click language, which marks places with suffixes like *-b* and *-s* rather than *o-* prefixes). Keeping the leading *o* lowercase follows Bantu—especially abeNguni—capitalization conventions, while the round shape of *o* nods to the variety of place-forming prefixes across Southern Africa.',
+      'Built from [isiXhosa](https://en.wikipedia.org/wiki/Xhosa_language) *umzantsi* ("south"), widely embraced as an endonym for South Africa, prefixed with *o-*, evoking the place-forming *o-* prefix prominent across Namibian Bantu languages—such as [Oshiwambo](https://en.wikipedia.org/wiki/Ovambo_language) and [Otjiherero](https://en.wikipedia.org/wiki/Herero_language)—in well-known place names like [Okahandja](https://en.wikipedia.org/wiki/Okahandja), [Otjiwarongo](https://en.wikipedia.org/wiki/Otjiwarongo), [Oshakati](https://en.wikipedia.org/wiki/Oshakati), [Ondangwa](https://en.wikipedia.org/wiki/Ondangwa), [Omaruru](https://en.wikipedia.org/wiki/Omaruru), [Oshikoto](https://en.wikipedia.org/wiki/Oshikoto_Region), [Omusati](https://en.wikipedia.org/wiki/Omusati_Region), [Oshana](https://en.wikipedia.org/wiki/Oshana_Region), and [Otjomuise](https://en.wikipedia.org/wiki/Windhoek) (Windhoek). It sits alongside Namibia’s broader linguistic landscape, notably [Khoekhoegowab](https://en.wikipedia.org/wiki/Khoekhoe_language) (also called *Nama-Damara* or *Nama/Damara/Haiǁom*, Namibia’s most widely spoken Khoe-Kwadi click language, which marks places with suffixes like *-b* and *-s* rather than *o-* prefixes). Keeping the leading *o* lowercase follows Bantu—especially abeNguni—capitalization conventions, while the round shape of *o* nods to the variety of place-forming prefixes across Southern Africa.',
     hanziNote:
       '南州 ("Southern Realm"): reflects *umzantsi* ("south") at the southern tip of Africa.',
   },
@@ -1094,8 +1094,8 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     simplifiedName: 'Markasia',
     hanzi: '門州',
     englishNames: ['Markasia'],
-    center: [46.0, 29.0],
-    atlasCenter: [46.0, 33.5],
+    center: [50.0, 31.5],
+    atlasCenter: [50.0, 36.0],
     nativeAnchors: [
       { text: 'المركز', script: 'Arabic', transliteration: 'al-Markaz', lon: 44.5, lat: 23.6, fontClass: 'font-arabic' },
       { text: 'مرکز', script: 'Persian', transliteration: 'Markaz', lon: 51.4, lat: 35.68, fontClass: 'font-arabic' },
@@ -1234,8 +1234,8 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     hanzi: '西州',
     englishNames: ['Europe'],
     displayLabel: 'EVROPA',
-    center: [15.0, 50.8],
-    atlasCenter: [15.0, 47.2],
+    center: [15.0, 49.8],
+    atlasCenter: [15.0, 46.2],
     nativeAnchors: [
       { text: 'Европа', script: 'Cyrillic', transliteration: 'Evropa', lon: 28.5, lat: 49.0 },
       { text: 'Ευρώπη', script: 'Greek', transliteration: 'Eurṓpē', lon: 23.0, lat: 38.2 },
@@ -1306,8 +1306,8 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     simplifiedName: 'Turstan',
     hanzi: '土州',
     englishNames: ['Turan', 'Tartary'],
-    center: [65.5, 47.0],
-    atlasCenter: [70.0, 47.0],
+    center: [68.0, 47.0],
+    atlasCenter: [72.5, 47.0],
     nativeAnchors: [
       { text: '𐱅𐰇𐰼𐰾𐱃𐰣', script: 'Old Turkic', transliteration: 'Türstan', lon: 77.2, lat: 44.8 },
       { text: 'Түрстан', script: 'Cyrillic (Kazakh/Kyrgyz)', transliteration: 'Türstan', lon: 65.5, lat: 49.2 },
@@ -1557,7 +1557,7 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     etymology:
       'Sino-xenic for "Eastern Realm" (東 *dōng*, "east" + 州 *zhōu*, "realm/province"). Paired with regional cognates "Eastern Quarter" 東方 (*Dōngfāng* / *Tōhō*) and 동방 (*Dongbang*), it serves as a directional name shared across East Asian literary traditions.\n\nIts simplified name, Dongzholia, is not unlike Basuria\'s latinate form from Sichuanese 巴蜀 [*Bāshǔ* (Ba–Shu culture)](https://en.wikipedia.org/wiki/Ba%E2%80%93Shu_culture), the combination of the [Shu](https://en.wikipedia.org/wiki/Shu_(state)) and [Ba](https://en.wikipedia.org/wiki/Ba_(state)) states following their conquest by [Qin](https://en.wikipedia.org/wiki/Qin_(state)) in 316 BC, and a name used by Ba–Shu nationalists for a proposed state. The use of *-lia* is also fuelled in part by Mongolia\'s *-olia* ending, both for phonetic harmony and to more explicitly include Mongolia itself.',
     hanziNote:
-      '東州 ("Eastern Realm"): pairs east (東) with realm (州), balancing 西州 (West), 北州 (North), and 南州 (South).',
+      '洲 (*zhōu*) is the familiar character for continents, but its 氵 water radical can suggest land encircled by water—a narrower fit for these realms. This map deliberately uses the simpler 州 (*zhōu*), with fewer radicals, for a smaller-scale realm. Though 州 is also used for prefectures and provinces, that association suits the intended scale and distinguishes these realms from continents written 洲.',
   },
   'realm-11': {
     id: 'realm-11',
@@ -1566,8 +1566,8 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     hanzi: '天州',
     englishNames: ['Jambudvīpa', 'Nāvalantīvakam'],
     stackEnglishNames: true,
-    center: [79.5, 24.8],
-    atlasCenter: [79.5, 26.5],
+    center: [79.5, 26.8],
+    atlasCenter: [79.5, 28.5],
     nativeAnchors: [
       { text: 'द्वीपक', script: 'Devanagari', transliteration: 'Dvīpak', lon: 78.2, lat: 25.8 },
       { text: 'দ্বীপক', script: 'Bengali', transliteration: 'Dvīpak', lon: 89.8, lat: 23.6 },
@@ -1688,7 +1688,7 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
       { text: '𑻣𑻴𑻮𑻦𑻭', script: 'Makasar', transliteration: 'Pulatara', lon: 119.5, lat: -5.5, fontClass: 'font-makasar', wordNote: 'Pulatara written in the [Makasar](https://en.wikipedia.org/wiki/Makasar_script) (Jangang-jangang) script from [South Sulawesi](https://en.wikipedia.org/wiki/South_Sulawesi).', breakdownNote: 'Final n is not written in this script.' },
     ],
     etymology:
-      'Blends [Tagalog](https://en.wikipedia.org/wiki/Tagalog_language)/[Malay](https://en.wikipedia.org/wiki/Malay_language) *pulo* ("island") with *Nusantara*, an Old Javanese compound of *nusa* ("island") and *antara* ("outer / other / in-between") famously used in the 14th-century [Majapahit](https://en.wikipedia.org/wiki/Majapahit) era for the outer islands beyond Java and later broadened to the whole archipelago. Paired with classical *Suvarṇadvīpa* ("Golden Island(s)") and the 1963 confederation name *Maphilindo* (Malaya–Philippines–Indonesia).',
+      'Blends [Tagalog](https://en.wikipedia.org/wiki/Tagalog_language)/[Malay](https://en.wikipedia.org/wiki/Malay_language) *pulo* ("island") with [*Nusantara*](https://en.wikipedia.org/wiki/Nusantara_(term)), an Old Javanese compound of *nusa* ("island") and *antara* ("outer / other / in-between") famously used in the 14th-century [Majapahit](https://en.wikipedia.org/wiki/Majapahit) era for the outer islands beyond Java and later broadened to the whole archipelago. Paired with classical *Suvarṇadvīpa* ("Golden Island(s)") and the 1963 confederation name *Maphilindo* (Malaya–Philippines–Indonesia).',
     hanziNote:
       '火州 ("Fire Realm"): references the Pacific Ring of Fire volcanic arc that chains together the archipelago.',
   },
@@ -2018,7 +2018,7 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
       },
     ],
     etymology:
-      'Translates "Turtle Island" into [Nahuatl](https://en.wikipedia.org/wiki/Nahuatl) (*āyōtl*, "turtle" + *-tlān*, "place / land of"), pairing northern continental tradition with the literary weight of classical Mesoamerican *Cemānāhuac*.\n\nThe name draws on a creation story shared in related forms among [Haudenosaunee](https://en.wikipedia.org/wiki/Iroquois), [Anishinaabe](https://en.wikipedia.org/wiki/Anishinaabe), [Lenape](https://en.wikipedia.org/wiki/Lenape), and other Northeastern Woodlands nations, in which Sky Woman (or an Earth-Diver) gathers mud from the primordial sea onto a giant turtle’s back so the land can grow. Through pan-Indigenous activism, scholarship, and poetry in the later 20th century—notably Gary Snyder’s 1974 collection *Turtle Island*—the term spread widely across Canada and the United States as a way of naming the continent beyond colonial borders. Today its use at a continental scale is also deeply contested: countless nations across the Plains, Pacific Northwest, Arctic, Southwest, and Mesoamerica hold distinct creation stories and homelands unrelated to turtle cosmology, and critics warn against flattening hundreds of traditions into a single regional image.\n\nHere *Ayotlān* / Turtle Island is applied in the same way large place names generally grow outward from one, often frontier, element: as India and Hinduism both take their names from the [Indus River](https://en.wikipedia.org/wiki/Indus_River) (Sanskrit *Sindhu*), as Denendeh extends from the *Deh Cho* Dene heartland, or as *Kalaallit Nunaat* in Greenland uses the name of the west-coast [Kalaallit](https://en.wikipedia.org/wiki/Kalaallit) as shorthand for all Greenlandic Inuit—including the [Tunumiit / Iiviit](https://en.wikipedia.org/wiki/Tunumiit) of East Greenland and the [Inughuit](https://en.wikipedia.org/wiki/Inughuit) of the far north, not just the Kalaallit.',
+      'Translates "Turtle Island" into [Nahuatl](https://en.wikipedia.org/wiki/Nahuatl) (*āyōtl*, "turtle" + *-tlān*, "place / land of"), pairing northern continental tradition with the literary weight of classical Mesoamerican *Cemānāhuac*.\n\nThe name draws on a creation story shared in related forms among [Haudenosaunee](https://en.wikipedia.org/wiki/Iroquois), [Anishinaabe](https://en.wikipedia.org/wiki/Anishinaabe), [Lenape](https://en.wikipedia.org/wiki/Lenape), and other Northeastern Woodlands nations, in which Sky Woman or an Earth-Diver like Muskrat gathers mud from the primordial sea onto a giant turtle’s back so the land can grow. Through pan-Indigenous activism, scholarship, and poetry in the later 20th century, the term spread widely across Canada and the United States as a way of naming the continent beyond colonial borders. Today its use at a continental scale is also deeply contested: Countless nations across the Plains, Pacific Northwest, Arctic, Southwest, and Mesoamerica hold distinct creation stories and homelands unrelated to turtle cosmology, and critics warn against flattening hundreds of traditions into a single regional image.\n\nHere *Ayotlān* / Turtle Island is applied in the same way large place names generally grow outward from one, often frontier, element: as India and Hinduism both take their names from the [Indus River](https://en.wikipedia.org/wiki/Indus_River) (Sanskrit *Sindhu*), as Denendeh extends from the *Deh Cho* Dene heartland, or as *Kalaallit Nunaat* in Greenland uses the name of the west-coast [Kalaallit](https://en.wikipedia.org/wiki/Kalaallit) as shorthand for all Greenlandic Inuit—including the [Tunumiit / Iiviit](https://en.wikipedia.org/wiki/Tunumiit) of East Greenland and the [Inughuit](https://en.wikipedia.org/wiki/Inughuit) of the far north, not just the Kalaallit.',
     hanziNote:
       '甲州 ("Shell / Carapace Realm"): refers to the turtle shell in the name Turtle Island (Ayotlān).',
   },
@@ -2028,7 +2028,7 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     simplifiedName: 'Caribbea',
     hanzi: '小州',
     englishNames: ['La Taína'],
-    center: [-74.0, 18.8],
+    center: [-73.0, 21.3],
     nativeAnchors: [],
     etymology:
       'Chosen primarily for its widespread use across the region, *Caribbea* derives from the name of the Caribs—known in their own languages as [Kalinago](https://en.wikipedia.org/wiki/Kalinago) (island) and [Kalina / Kari’ña](https://en.wikipedia.org/wiki/Kalina_people) (mainland). The ethnonym entered European maps via Spanish *caribe* (a Taíno/Arawakan rendering *cariba* / *caniba*, also the source of the English word *cannibal*).\n\nHistorically, Kalinago seafaring societies inhabited the Lesser Antilles—including Dominica (*Waitukubuli*), Saint Vincent (*Yurumein*), Saint Lucia, and Grenada—as well as the northern coast of South America. Kalinago communities remain in the Lesser Antilles today, notably in Dominica’s Kalinago Territory.\n\nOn Saint Vincent, Kalinago communities intermarried with shipwrecked and escaped Africans to form the [Garifuna](https://en.wikipedia.org/wiki/Garifuna) (Black Caribs). Following deportation by British forces in 1797, Garifuna people established enduring homelands along the Caribbean coast of Central America in Belize, Guatemala, Honduras, and Nicaragua.\n\n*La Taína* is an alternative name for the realm, drawn from the [Taíno](https://en.wikipedia.org/wiki/Ta%C3%ADno)—Arawakan-speaking peoples whose name comes from *taíno* ("good," "noble," or "peaceful"), used to distinguish their communities from neighbours. Before European conquest, Taíno societies spanned the Greater Antilles (Cuba, Hispaniola/*Ayiti*/*Quisqueya*, Jamaica/*Xaymaca*, and Puerto Rico/*Borikén*), the Lucayan archipelago (the Bahamas and Turks & Caicos), and the northern Leeward Islands. Although colonial violence and disease devastated Taíno polities, Taíno ancestry, vocabulary, agriculture, and cultural revival persist across the Greater Antilles and diaspora.',
@@ -2037,15 +2037,15 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
   },
   'realm-18': {
     id: 'realm-18',
-    basicName: 'Pachasí',
-    simplifiedName: 'Pachasy',
+    basicName: 'Pachasy',
+    simplifiedName: 'Pachasía',
     hanzi: '木州',
-    englishNames: ['Pachamama · Pachasy'],
-    center: [-60.5, -14.5],
-    atlasCenter: [-56.5, -11.5],
+    englishNames: ['Pachamama'],
+    center: [-55.5, -13.5],
+    atlasCenter: [-55.5, -13.5],
     nativeAnchors: [],
     etymology:
-      'Combines Andean [Quechua](https://en.wikipedia.org/wiki/Quechua_languages)/[Aymara](https://en.wikipedia.org/wiki/Aymara_language) *pacha* ("earth, world, space-time") with [Guarani](https://en.wikipedia.org/wiki/Guarani_language) *-sy* ("mother"), paralleling the widely known Andean concept of [*Pachamama*](https://en.wikipedia.org/wiki/Pachamama) ("Earth Mother" or "World Mother").\n\n*Pachamama* is referenced here because it is one of the most widely recognized Indigenous geographic and ecological concepts across South America. Rooted in Quechua and Aymara cosmology across Peru, Bolivia, Ecuador, northern Chile, and northwestern Argentina, *Pachamama* is revered in annual observances such as *Día de la Pachamama* (1 August), cited in everyday Andean life and agriculture, and formally enshrined in the modern constitutions of Ecuador (2008) and Bolivia (2009) as the basis for the rights of nature. Pairing *pacha* with Guarani *-sy* links the Andes to the lowlands, rainforests, and river basins of the eastern half of the continent.',
+      'The former spelling *Pachasí* is a Hispanicized variant; this map uses *Pachasy* as the primary name and *Pachasía* as its simplified form. The name combines Andean [Quechua](https://en.wikipedia.org/wiki/Quechua_languages)/[Aymara](https://en.wikipedia.org/wiki/Aymara_language) *pacha* ("earth, world, space-time") with [Guarani](https://en.wikipedia.org/wiki/Guarani_language) *-sy* ("mother"), paralleling the widely known Andean concept of [*Pachamama*](https://en.wikipedia.org/wiki/Pachamama) ("Earth Mother" or "World Mother").\n\n*Pachamama* is referenced here because it is one of the most widely recognized Indigenous geographic and ecological concepts across South America. Rooted in Quechua and Aymara cosmology across Peru, Bolivia, Ecuador, northern Chile, and northwestern Argentina, *Pachamama* is revered in annual observances such as *Día de la Pachamama* (1 August), cited in everyday Andean life and agriculture, and formally enshrined in the modern constitutions of Ecuador (2008) and Bolivia (2009) as the basis for the rights of nature. Pairing *pacha* with Guarani *-sy* links the Andes to the lowlands, rainforests, and river basins of the eastern half of the continent.',
     hanziNote:
       '木州 ("Wood / Forest Realm"): named for South America’s rainforests.',
   },
@@ -2059,7 +2059,7 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     atlasCenter: [12.0, -67.8],
     nativeAnchors: [],
     etymology:
-      'Formed from Māori *huka* ("snow / frost / foam") and *roa* ("long / vast"). The name was coined in August 2025 by Māori astronomer Professor [Rangi Mātāmua](https://en.wikipedia.org/wiki/Rangi_M%C4%81t%C4%81mua) and PhD researcher Mataia Keepa during a winter research expedition supported by the Antarctic Science Platform.',
+      'Formed from Māori *huka* ("snow / frost / foam") and *roa* ("long / vast"). The name was coined in August 2025 by Māori astronomer Professor [Rangi Mātāmua](https://en.wikipedia.org/wiki/Rangi_M%C4%81t%C4%81mua) and PhD researcher Mataia Keepa during a winter research expedition supported by the Antarctic Science Platform. It was chosen in part because Māori in Aotearoa are geographically closer to Antarctica than Europeans are, and as a positive name in contrast with the negating description of Antarctica as "where the bears are *not*."',
     hanziNote:
       '氷州 ("Ice Realm"): uses 氷 ("ice") rather than 白 ("white") for Antarctica.',
   },
@@ -2069,8 +2069,8 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
     simplifiedName: 'Atlantica',
     hanzi: '水州',
     englishNames: ['Macaronesia'],
-    center: [-25.5, -1.5],
-    atlasCenter: [-18.5, -2.0],
+    center: [-22.5, 0.5],
+    atlasCenter: [-15.5, 0.0],
     nativeAnchors: [],
     etymology:
       '"Atlantic" comes from [Ancient Greek](https://en.wikipedia.org/wiki/Ancient_Greek) Ἀτλαντικός (*Atlantikós*, "of Atlas"), attested in [Herodotus](https://en.wikipedia.org/wiki/Herodotus) (*Histories*, c. 440 BCE) as Ἀτλαντικὸν πέλαγος (*Atlantikòn pélagos*, "Sea of Atlas") and later Ἀτλαντὶς θάλασσα (*Atlantìs thálassa*). The name honours the Titan [Atlas](https://en.wikipedia.org/wiki/Atlas_(mythology)), who held up the heavens at the western edge of the known world—linked to the Atlas Mountains of Northwest Africa (possibly from Greek *atlā-* / "to bear, endure," or suggested by some scholars to echo Amazigh *adrar*, "mountain").\n\nFor much of antiquity and the Middle Ages, "Atlantic" denoted specifically the ocean waters beyond the Pillars of Heracles (Strait of Gibraltar) along Iberia and West Africa—also called the "Western Ocean" (*Oceanus Occidentalis*) in Latin and *Baḥr al-Ẓulumāt* ("Sea of Darkness") in medieval Arabic geography. After the transatlantic voyages of the 15th and 16th centuries tied Europe, Africa, and the Americas into a single maritime network of trade, empire, forced migration, and diaspora, European cartographers extended "Atlantic Ocean" across the whole basin. Today it names both that ocean and the wider interconnected Atlantic world, paired here with [Macaronesia](https://en.wikipedia.org/wiki/Macaronesia) ("Fortunate Isles," from Ancient Greek *makárōn nēsoi*), the volcanic archipelagos of the eastern Atlantic (the Azores, Madeira, Canary Islands, and Cabo Verde), alongside the central and southern oceanic islands (Ascension, Saint Helena, Tristan da Cunha, and South Georgia).',

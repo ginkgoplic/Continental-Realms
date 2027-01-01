@@ -361,7 +361,7 @@ function getAtlasFrameMetrics(w: number, h: number): AtlasFrameMetrics {
   const innerY = outerY + barW;
   const innerW = Math.max(0, outerW - barW * 2);
   const innerH = Math.max(0, outerH - barW * 2);
-  // Seat ORBIS TERRARVM cleanly beneath the floating top banner without overlapping it
+  // Leave room beneath the cartouche for its title and subtitle.
   const titleY = Math.min(innerY + 62, Math.max(innerY + 46, Math.round(h * 0.112)));
   return {
     sheetX,
@@ -619,7 +619,7 @@ export const WorldEqualEarthCanvas = forwardRef<
     if (!d3 || width <= 0 || height <= 0) return null;
     const fm = getAtlasFrameMetrics(width, height);
     const sidePad = Math.max(18, Math.round(fm.innerW * 0.035));
-    const topPad = fm.titleY + 18;
+    const topPad = fm.titleY + 34;
     const botPad = fm.innerY + fm.innerH - Math.max(20, Math.round(fm.innerH * 0.04));
     const proj = d3
       .geoEqualEarth()
@@ -1795,6 +1795,26 @@ export const WorldEqualEarthCanvas = forwardRef<
                 }}
               >
                 ORBIS TERRARVM
+              </text>
+              <text
+                x={frameSize.width / 2}
+                y={fm.titleY + Math.round(titleFontSize * 0.95)}
+                textAnchor="middle"
+                fill="#2B1F11"
+                fillOpacity={0.92}
+                stroke="#F4E9D2"
+                strokeWidth={2.5}
+                strokeLinejoin="round"
+                fontSize={Math.max(10, Math.round(titleFontSize * 0.55))}
+                fontStyle="italic"
+                fontWeight="500"
+                letterSpacing={0.35}
+                style={{
+                  paintOrder: 'stroke fill',
+                  fontFamily: "'Cormorant Garamond', Georgia, 'Times New Roman', serif",
+                }}
+              >
+                Continental Realms of the World
               </text>
             </g>
           )}
