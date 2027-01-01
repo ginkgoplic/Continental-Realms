@@ -11,7 +11,6 @@ import {
 } from 'react';
 import { MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import type { FilterSpecification, GeoJSONSource, MapMouseEvent } from 'maplibre-gl';
-import type { Feature, Geometry, Position } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { X } from 'lucide-react';
 import { publicUrl } from '../utils/publicUrl';
@@ -953,32 +952,25 @@ export const WorldProvincesGlobeMap = forwardRef<
       }
       const overrideSrc = map.getSource('realms-selected-override-src') as GeoJSONSource | undefined;
       if (overrideSrc) {
-        const overrideFeatures: Feature<Geometry>[] = [];
         if (excludeNg && dataRef.current.realmsData) {
           const r13 = dataRef.current.realmsData.fills.features.find(
             (f) => String(f.properties?.id ?? '') === 'realm-13'
           );
-          if (r13) {
-            overrideFeatures.push({
-              type: 'Feature',
-              properties: r13.properties,
-              geometry: filterAfroeurasiaRealmGeometry(r13.geometry),
-            });
-          }
-        }
-        if (ids.includes('realm-19')) {
-          const polarCapRing: Position[] = [];
-          for (let lon = -180; lon <= 180; lon += 10) {
-            polarCapRing.push([lon, -85]);
-          }
-          polarCapRing.push([180, -90], [-180, -90], [-180, -85]);
-          overrideFeatures.push({
-            type: 'Feature',
-            properties: { id: 'realm-19', hukaroaPoleCap: true },
-            geometry: { type: 'Polygon', coordinates: [polarCapRing] },
+          overrideSrc.setData({
+            type: 'FeatureCollection',
+            features: r13
+              ? [
+                  {
+                    type: 'Feature',
+                    properties: r13.properties,
+                    geometry: filterAfroeurasiaRealmGeometry(r13.geometry),
+                  },
+                ]
+              : [],
           });
+        } else {
+          overrideSrc.setData({ type: 'FeatureCollection', features: [] });
         }
-        overrideSrc.setData({ type: 'FeatureCollection', features: overrideFeatures });
       }
     } catch {
       // ignore if layer not yet ready
@@ -2269,7 +2261,6 @@ export const WorldProvincesGlobeMap = forwardRef<
           id: 'realms-selected-override-line',
           type: 'line',
           source: 'realms-selected-override-src',
-          filter: ['!', ['to-boolean', ['get', 'hukaroaPoleCap']]],
           layout: { visibility: 'none', 'line-join': 'round', 'line-cap': 'round' },
           paint: {
             'line-color': '#B31B1B',
