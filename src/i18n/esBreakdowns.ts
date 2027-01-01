@@ -17,7 +17,7 @@ export const EXPLICIT_GLYPH_BREAKDOWNS_ES: Record<string, string> = {
   'Yi::ꀜꁧꃅ': 'ꀜ : bie (sol / luz / amanecer) | ꁧ : bbo (surgir / salir) | ꃅ : mu (tierra / territorio / lugar / mundo)',
   'Tibetan::ཏུང་ཀྲོའུ།': 'ཏུང : tung | ཀྲོའུ : kro’u (zhōu) | ། : shad (pausa)',
   'Tangut::𗼇𘝞': '𗼇 : logograma tanguta (este / dōng) | 𘝞 : logograma tanguta (región / zhōu)',
-  'Nüshu::𛋠𛊝': '𛋠 : tong («este») | 𛊝 : tsou («región / prefectura»)',
+  'Nüshu::𛊚𛆝': '𛊚 : lai⁴⁴\n«este / lámpara /\nsubir / invierno» | 𛆝 : tciou⁴⁴\n«conectar / región /\nsemana / tío materno»',
   'Simplified Chinese::东州': '东 : «este» | 州 : «región / provincia»',
   'Traditional Chinese::東州': '東 : «este» | 州 : «región / provincia»',
   'Tulu-Tigalari::𑎡𑎺𑎮𑎒𑎪𑏎': '𑎡 : ta | 𑎺 : ī | 𑎮 : va | 𑎒 : ka | 𑎪 : ma | 𑏎 : suprime la a (-m final)',

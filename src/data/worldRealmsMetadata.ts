@@ -1543,15 +1543,15 @@ export const WORLD_REALM_METADATA: Record<string, RealmLabelMeta> = {
       { text: 'ꡊꡟꡃ ꡆꡞꡓ', script: "Phags-pa", transliteration: 'Dung-jiw', lon: 112.5, lat: 42.5, verticalKind: 'phagspa' },
       { text: '𗼇𘝞', script: 'Tangut', transliteration: 'Dōngzhōu', lon: 106.2, lat: 38.6, verticalKind: 'cjk-vertical', fontClass: 'vertical-tangut' },
       {
-        text: '\u{1B2E0}\u{1B29D}',
+        text: '\u{1B29A}\u{1B19D}',
         script: 'Nüshu',
-        transliteration: 'Tong-Tsou',
+        transliteration: 'lai⁴⁴ tciou⁴⁴',
         lon: 111.3,
         lat: 25.3,
         verticalKind: 'cjk-vertical',
         fontClass: 'vertical-nushu',
         wordNote:
-          'Phonetic [Nüshu](https://en.wikipedia.org/wiki/N%C3%BCshu) spelling (𛋠 *tong* + 𛊝 *tsou*) for East (東) + Realm (州), from southern [Hunan](https://en.wikipedia.org/wiki/Hunan).',
+          '[Nüshu](https://en.wikipedia.org/wiki/N%C3%BCshu) rendering of 東州 from southern [Hunan](https://en.wikipedia.org/wiki/Hunan). Because Nüshu is a phonetic syllabary based on the local [Xiangnan Tuhua](https://en.wikipedia.org/wiki/Xiangnan_Tuhua) dialect of [Jiangyong County](https://en.wikipedia.org/wiki/Jiangyong_County), 東 (“east”) is pronounced *lai⁴⁴* and written 𛊚, while 州 (“province/continent”) is pronounced *tciou⁴⁴* and written 𛆝.',
       },
     ],
     etymology:

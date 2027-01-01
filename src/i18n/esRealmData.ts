@@ -370,9 +370,9 @@ export const REALMS_ES: Record<string, RealmFrOverride> = {
         wordNote:
           'Marchen, una antigua escritura zhang-zhung / bön del oeste del Tíbet, que refleja la forma tibetana ཏུང་ཀྲོའུ།.',
       },
-      'Nüshu::\u{1B2E0}\u{1B29D}': {
+      'Nüshu::\u{1B29A}\u{1B19D}': {
         wordNote:
-          'Grafía fonética en [nüshu](https://en.wikipedia.org/wiki/N%C3%BCshu) (𛋠 *tong* + 𛊝 *tsou*) para Este (東) + Región (州), del sur de [Hunan](https://en.wikipedia.org/wiki/Hunan).',
+          'Grafía en [nüshu](https://en.wikipedia.org/wiki/N%C3%BCshu) de 東州, del sur de [Hunan](https://en.wikipedia.org/wiki/Hunan). Como el nüshu es un silabario fonético basado en el dialecto local [xiangnan tuhua](https://en.wikipedia.org/wiki/Xiangnan_Tuhua) del [condado de Jiangyong](https://en.wikipedia.org/wiki/Jiangyong_County), 東 («este») se pronuncia *lai⁴⁴* y se escribe 𛊚, mientras que 州 («provincia / continente») se pronuncia *tciou⁴⁴* y se escribe 𛆝.',
       },
     },
   },
