@@ -204,7 +204,7 @@
 @font-face {
   font-family: "Ancient Sans";
   src: url("/fonts/AncientSans.ttf") format("truetype");
-  font-weight: 400;
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
