@@ -43,6 +43,16 @@ setWorkerUrl(
   publicUrl('vendor/maplibre-gl-worker.js')
 );
 
+/** Resolve root-relative public asset paths against Vite BASE_URL while preserving absolute URLs. */
+function resolveScriptMaskUrl(url: string): string {
+  if (/^(?:[a-z][a-z\d+\-.]*:|\/\/)/i.test(url)) return url;
+  if (!url.startsWith('/')) return url;
+  const rawBase = import.meta.env.BASE_URL || '/';
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  if (base !== '/' && url.startsWith(base)) return url;
+  return `${base}${url.replace(/^\/+/, '')}`;
+}
+
 const MAPTILER_STYLE_URL =
   'https://api.maptiler.com/maps/01a28705-8138-7b3b-8ddb-fec8f5349443/style.json?key=JYVZgkmeA4lexmky046Q';
 
@@ -1174,8 +1184,9 @@ export const WorldProvincesGlobeMap = forwardRef<
           mask.className = 'maya-glyph-mask';
           mask.style.width = `${imgW}px`;
           mask.style.height = `${imgH}px`;
-          mask.style.webkitMaskImage = `url("${desc.imageUrl}")`;
-          mask.style.maskImage = `url("${desc.imageUrl}")`;
+          const maskUrl = resolveScriptMaskUrl(desc.imageUrl);
+          mask.style.webkitMaskImage = `url("${maskUrl}")`;
+          mask.style.maskImage = `url("${maskUrl}")`;
           el.appendChild(mask);
         } else if (desc.glyphGroups?.length) {
           if (desc.fontClass) el.className += ` ${desc.fontClass}`;
@@ -2684,14 +2695,15 @@ export const WorldProvincesGlobeMap = forwardRef<
                       const aspect = selectedScript.imageAspect ?? 0.35;
                       const h = 44;
                       const w = Math.round(h * aspect);
+                      const maskUrl = resolveScriptMaskUrl(selectedScript.imageUrl);
                       return (
                         <span
                           className="maya-glyph-mask text-[#6B1818] shrink-0"
                           style={{
                             width: `${w}px`,
                             height: `${h}px`,
-                            WebkitMaskImage: `url("${selectedScript.imageUrl}")`,
-                            maskImage: `url("${selectedScript.imageUrl}")`,
+                            WebkitMaskImage: `url("${maskUrl}")`,
+                            maskImage: `url("${maskUrl}")`,
                           }}
                           aria-label={selectedScript.transliteration}
                         />
@@ -2814,14 +2826,15 @@ export const WorldProvincesGlobeMap = forwardRef<
                         selectedScript.popupImageHeight ??
                         (aspect > 2.8 ? Math.max(20, Math.round(115 / aspect)) : 36);
                       const w = Math.round(h * aspect);
+                      const maskUrl = resolveScriptMaskUrl(selectedScript.imageUrl);
                       return (
                         <span
                           className="maya-glyph-mask text-[#6B1818] shrink-0"
                           style={{
                             width: `${w}px`,
                             height: `${h}px`,
-                            WebkitMaskImage: `url("${selectedScript.imageUrl}")`,
-                            maskImage: `url("${selectedScript.imageUrl}")`,
+                            WebkitMaskImage: `url("${maskUrl}")`,
+                            maskImage: `url("${maskUrl}")`,
                           }}
                           aria-label={selectedScript.transliteration}
                         />
@@ -2925,6 +2938,7 @@ export const WorldProvincesGlobeMap = forwardRef<
                     const aspect = selectedScript.noteImageAspect ?? 3.5;
                     const h = selectedScript.noteImageHeight ?? 18;
                     const w = Math.round(h * aspect);
+                    const maskUrl = resolveScriptMaskUrl(selectedScript.noteImageUrl);
                     return (
                       <div className="mt-1.5 flex items-center gap-2">
                         <span
@@ -2932,8 +2946,8 @@ export const WorldProvincesGlobeMap = forwardRef<
                           style={{
                             width: `${w}px`,
                             height: `${h}px`,
-                            WebkitMaskImage: `url("${selectedScript.noteImageUrl}")`,
-                            maskImage: `url("${selectedScript.noteImageUrl}")`,
+                            WebkitMaskImage: `url("${maskUrl}")`,
+                            maskImage: `url("${maskUrl}")`,
                           }}
                           aria-label={selectedScript.noteImageLabel || 'phonetic form'}
                         />
@@ -3079,8 +3093,8 @@ export const WorldProvincesGlobeMap = forwardRef<
                                 style={{
                                   width: `${Math.round((item.width ?? 17) * 1.32)}px`,
                                   height: `${Math.round((item.height ?? 24) * 1.32)}px`,
-                                  WebkitMaskImage: `url("${item.imageUrl}")`,
-                                  maskImage: `url("${item.imageUrl}")`,
+                                  WebkitMaskImage: `url("${resolveScriptMaskUrl(item.imageUrl)}")`,
+                                  maskImage: `url("${resolveScriptMaskUrl(item.imageUrl)}")`,
                                 }}
                                 aria-label={item.label}
                               />
@@ -3190,8 +3204,8 @@ export const WorldProvincesGlobeMap = forwardRef<
                                 style={{
                                   width: `${w}px`,
                                   height: `${h}px`,
-                                  WebkitMaskImage: `url("${item.imageUrl}")`,
-                                  maskImage: `url("${item.imageUrl}")`,
+                                  WebkitMaskImage: `url("${resolveScriptMaskUrl(item.imageUrl)}")`,
+                                  maskImage: `url("${resolveScriptMaskUrl(item.imageUrl)}")`,
                                 }}
                                 aria-label={item.label}
                               />
@@ -3261,6 +3275,7 @@ export const WorldProvincesGlobeMap = forwardRef<
                   const maxW = 236;
                   const w = Math.min(maxW, Math.round(38 * aspect));
                   const h = Math.max(18, Math.round(w / aspect));
+                  const maskUrl = resolveScriptMaskUrl(selectedScript.imageUrl);
                   return (
                     <div className="flex flex-col items-center gap-1 rounded border border-[#DDD3C3] bg-[#F4EFE6]/90 px-2.5 py-2">
                       <span
@@ -3268,8 +3283,8 @@ export const WorldProvincesGlobeMap = forwardRef<
                         style={{
                           width: `${w}px`,
                           height: `${h}px`,
-                          WebkitMaskImage: `url("${selectedScript.imageUrl}")`,
-                          maskImage: `url("${selectedScript.imageUrl}")`,
+                          WebkitMaskImage: `url("${maskUrl}")`,
+                          maskImage: `url("${maskUrl}")`,
                         }}
                         aria-label={selectedScript.transliteration}
                       />
