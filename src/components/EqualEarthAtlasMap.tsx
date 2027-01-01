@@ -44,6 +44,7 @@ import {
   stripHtml,
   type KmlGeoFeature,
 } from '../utils/kmlShapeRules';
+import { publicUrl } from '../utils/publicUrl';
 import { INDIGENOUS_CAPITALS, type IndigenousCapital } from '../data/capitalsData';
 import { NISHNAWBE_ASKI_COUNTRY, WENDAKE_EHEN_COUNTRY } from '../data/countriesMetadata';
 import { FlatCampfireIcon } from './FlatCampfireIcon';
@@ -215,13 +216,13 @@ interface RenderedEntry {
   el: SVGPathElement | null;
 }
 
-const WORLD_COUNTRIES_URL = '/data/world-countries-50m.json';
-const NA_10M_BASE_URL = '/data/na-10m-base.json';
-const ATLAS_COUNTRIES_JSON_URL = '/data/atlas-countries.json';
-const ATLAS_TERRITORIES_JSON_URL = '/data/atlas-territories.json';
-const ATLAS_WABANAKI_JSON_URL = '/data/atlas-wabanaki.json';
-const ATLAS_REGIONS_JSON_URL = '/data/atlas-regions.json';
-const ATLAS_TREATIES_JSON_URL = '/data/atlas-treaties.json';
+const WORLD_COUNTRIES_URL = publicUrl('data/world-countries-50m.json');
+const NA_10M_BASE_URL = publicUrl('data/na-10m-base.json');
+const ATLAS_COUNTRIES_JSON_URL = publicUrl('data/atlas-countries.json');
+const ATLAS_TERRITORIES_JSON_URL = publicUrl('data/atlas-territories.json');
+const ATLAS_WABANAKI_JSON_URL = publicUrl('data/atlas-wabanaki.json');
+const ATLAS_REGIONS_JSON_URL = publicUrl('data/atlas-regions.json');
+const ATLAS_TREATIES_JSON_URL = publicUrl('data/atlas-treaties.json');
 
 interface AtlasFeatureCollection {
   type: 'FeatureCollection';
@@ -2735,7 +2736,7 @@ export const EqualEarthAtlasMap = forwardRef<EqualEarthMapHandle, EqualEarthAtla
     /** Cached official Canadian provincial/territorial borders (Natural Earth 10m CAN lines) */
     const getCanadaBordersJsonText = useCallback((): Promise<string> => {
       if (!canadaXmlCacheRef.current) {
-        canadaXmlCacheRef.current = fetch('/data/canada-provinces-lines.json').then((r) => {
+        canadaXmlCacheRef.current = fetch(publicUrl('data/canada-provinces-lines.json')).then((r) => {
           if (!r.ok) throw new Error('Failed official Canada province lines GeoJSON');
           return r.text();
         });

@@ -1,10 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { MapLibreMap, setWorkerUrl } from 'maplibre-gl';
+import { publicUrl } from '../utils/publicUrl';
 
 setWorkerUrl(
-  typeof window !== 'undefined'
-    ? new URL('/vendor/maplibre-gl-worker.js', window.location.origin).href
-    : '/vendor/maplibre-gl-worker.js'
+  publicUrl('vendor/maplibre-gl-worker.js')
 );
 
 export interface ViewTransform {

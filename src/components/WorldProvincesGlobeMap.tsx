@@ -13,6 +13,7 @@ import { MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import type { FilterSpecification, GeoJSONSource, MapMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { X } from 'lucide-react';
+import { publicUrl } from '../utils/publicUrl';
 import {
   MACRO_REALM_LABELS,
   SCRIPT_HISTORY_NOTES,
@@ -39,9 +40,7 @@ import {
 } from './WorldEqualEarthCanvas';
 
 setWorkerUrl(
-  typeof window !== 'undefined'
-    ? new URL('/vendor/maplibre-gl-worker.js', window.location.origin).href
-    : '/vendor/maplibre-gl-worker.js'
+  publicUrl('vendor/maplibre-gl-worker.js')
 );
 
 const MAPTILER_STYLE_URL =
@@ -995,13 +994,13 @@ export const WorldProvincesGlobeMap = forwardRef<
     Promise.all([
       cachedRealms
         ? Promise.resolve(cachedRealms)
-        : fetch('/data/world-realms.json').then((r) => r.json() as Promise<RealmsDataset>),
+        : fetch(publicUrl('data/world-realms.json')).then((r) => r.json() as Promise<RealmsDataset>),
       cachedStates
         ? Promise.resolve(cachedStates)
-        : fetch('/data/world-states.json').then((r) => r.json() as Promise<StatesDataset>),
+        : fetch(publicUrl('data/world-states.json')).then((r) => r.json() as Promise<StatesDataset>),
       cachedNaProvs
         ? Promise.resolve(cachedNaProvs)
-        : fetch('/data/world-na-provinces.json').then(
+        : fetch(publicUrl('data/world-na-provinces.json')).then(
             (r) => r.json() as Promise<NaProvincesDataset>
           ),
     ])

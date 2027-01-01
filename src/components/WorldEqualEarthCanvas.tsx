@@ -7,9 +7,10 @@ import {
   useState,
 } from 'react';
 import { filterAfroeurasiaRealmGeometry } from '../data/worldRealmsMetadata';
+import { publicUrl } from '../utils/publicUrl';
 
-const WORLD_COUNTRIES_URL = '/data/world-countries-50m.json';
-const TERRAIN_RASTER_URL = '/data/world-physical-4326.jpg';
+const WORLD_COUNTRIES_URL = publicUrl('data/world-countries-50m.json');
+const TERRAIN_RASTER_URL = publicUrl('data/world-physical-4326.jpg');
 const NE_LAKES_URL =
   'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_lakes.geojson';
 const NE_RIVERS_URL =
