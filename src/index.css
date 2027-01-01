@@ -1,0 +1,926 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Gentium Plus", "Noto Serif", "Noto Sans Canadian Aboriginal", Georgia, serif;
+  --font-sans: "Noto Sans", "Noto Sans Canadian Aboriginal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #FAF8F4;
+  --color-limestone: #F1ECE3;
+  --color-parchment: #E5DDD0;
+  --color-rule: #D6CCBC;
+  --color-ink: #1A1816;
+  --color-ink-muted: #524B43;
+  --color-ink-quiet: #7A7167;
+
+  /* Official Canadian crimson + Haudenosaunee wampum purple + Pacific cedar */
+  --color-crimson: #A61C1C;
+  --color-crimson-deep: #7F1515;
+  --color-wampum: #4B2E6B;
+  --color-wampum-deep: #321C4A;
+  --color-wampum-soft: #EFEBF5;
+  --color-cedar: #244736;
+  --color-cedar-soft: #E9F0EC;
+  --color-ochre: #9A5B13;
+  --color-water: #27445C;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select {
+    outline-color: var(--color-wampum);
+  }
+
+  ::selection {
+    background-color: #4B2E6B;
+    color: #FAF8F4;
+  }
+
+  .hero-dark ::selection {
+    background-color: #FAF8F4;
+    color: #1A1816;
+  }
+}
+
+/* Prevent macron / combining underline / syllabics clipping across Indigenous orthographies */
+.diacritic-safe {
+  font-family: "Andika", "Noto Sans", "Noto Sans Canadian Aboriginal", sans-serif;
+  font-feature-settings: "ccmp" 1, "mark" 1, "mkmk" 1;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  line-height: 1.38;
+  padding-top: 0.04em;
+  padding-bottom: 0.04em;
+}
+
+.font-display.diacritic-safe {
+  font-family: "Gentium Plus", "Andika", "Noto Sans Canadian Aboriginal", Georgia, serif;
+  line-height: 1.32;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbar for the ~79 countries index */
+.atlas-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.atlas-scroll::-webkit-scrollbar-track {
+  background: #F1ECE3;
+}
+.atlas-scroll::-webkit-scrollbar-thumb {
+  background: #C7BCAE;
+  border-radius: 3px;
+}
+.atlas-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4B2E6B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Orthographic globe container matching Esri globe horizon backdrop */
+.atlas-d3-canvas {
+  background-color: #ADC0CD;
+  font-family: var(--font-sans);
+  outline: none;
+  touch-action: none;
+}
+
+.native-script-fallback {
+  font-family: "Noto Sans Canadian Aboriginal", "Noto Sans Cherokee", "Noto Sans Osage", "Andika", "Noto Sans", sans-serif;
+  line-height: 1.42;
+  padding-top: 0.06em;
+  padding-bottom: 0.06em;
+}
+
+.native-script-map-label {
+  font-size: 12px;
+}
+
+.font-kaiti {
+  font-family: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "DFKai-SB", "BiauKai", "Noto Serif SC", serif;
+}
+
+.font-songti {
+  font-family: "Songti SC", "STSong", "SimSun", "PMingLiU", "Noto Serif SC", serif;
+}
+
+.font-batang {
+  font-family: "Batang", "BatangChe", "Gowun Batang", "Nanum Myeongjo", "Noto Serif KR", serif;
+}
+
+.vertical-mongolian {
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+  font-family: "Noto Sans Mongolian", "Mongolian Baiti", "Microsoft Himalaya", serif;
+  line-height: 1.15;
+}
+
+.vertical-phagspa {
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+  font-family: "Noto Sans Phags Pa", "Microsoft PhagsPa", sans-serif;
+  line-height: 1.15;
+}
+
+.vertical-ogham-inner {
+  display: inline-block;
+  transform: rotate(-90deg);
+  transform-origin: center center;
+  font-family: "Noto Sans Ogham", "Segoe UI Historic", serif;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+@font-face {
+  font-family: "Noto Sans Gurung Khema";
+  src: url("/fonts/NotoSansGurungKhema-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif Ol Onal";
+  src: url("/fonts/NotoSerifOlOnal-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mallige Unicode";
+  src: url("/fonts/Mallige_Unicode_v2.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Unifont Upper";
+  src: url("/fonts/unifont_upper-17.0.04.otf") format("opentype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Nandinagari";
+  src: url("/fonts/NotoSansNandinagari-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Chakma Bundled";
+  src: url("/fonts/NotoSansChakma-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ancient Sans";
+  src: url("/fonts/AncientSans.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Wolof Garay Sans Serif";
+  src: url("/fonts/wolofgaraysansserif-webfont.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif Tai Yo";
+  src: url("/fonts/notoseriftaiyo-regular-webfont.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lentariso";
+  src: url("/fonts/Lentariso-Re.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.vertical-cjk {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+}
+
+.vertical-cjk.font-songti {
+  -webkit-text-stroke: 0.2px currentColor;
+}
+
+.vertical-yi {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  font-family: "Noto Sans Yi", sans-serif;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.38em;
+}
+
+.vertical-kr {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+}
+
+.vertical-jp {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+
+.vertical-tangut {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: "Noto Serif Tangut", "Segoe UI Historic", serif;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+}
+
+.vertical-nushu {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  font-family: "Noto Traditional Nushu", "Noto Sans Nushu", "Segoe UI Historic", serif;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.22em;
+}
+
+.vertical-old-uyghur {
+  font-family: "Noto Serif Old Uyghur", "Noto Sans Mongolian", serif;
+  font-weight: 500;
+}
+
+.vertical-old-uyghur-inner {
+  display: inline-block;
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+  font-family: "Noto Serif Old Uyghur", "Noto Sans Mongolian", serif;
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: 0;
+  padding: 2px 6px;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.22px currentColor;
+}
+
+.vertical-mongolian-inner {
+  display: inline-block;
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+  font-family: "Noto Sans Mongolian", "Mongolian Baiti", "Microsoft Himalaya", serif;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+
+.vertical-phagspa-inner {
+  display: inline-block;
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+  font-family: "Noto Sans Phags Pa", "Microsoft PhagsPa", sans-serif;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+
+.font-sogdian {
+  font-family: "Noto Sans Sogdian", "Segoe UI Historic", sans-serif;
+}
+
+.font-old-sogdian {
+  font-family: "Noto Sans Old Sogdian", "Segoe UI Historic", sans-serif;
+}
+
+.font-chorasmian {
+  font-family: "Noto Sans Chorasmian", "Segoe UI Historic", sans-serif;
+}
+
+.font-zanabazar {
+  font-family: "Noto Sans Zanabazar Square", "Segoe UI Historic", sans-serif;
+}
+
+.font-soyombo {
+  font-family: "Noto Sans Soyombo", "Segoe UI Historic", sans-serif;
+}
+
+.font-kawi {
+  font-family: "Noto Sans Kawi", "Segoe UI Historic", sans-serif;
+}
+
+.font-vithkuqi {
+  font-family: "Noto Sans Vithkuqi", "Segoe UI Historic", serif;
+}
+
+.font-todhri {
+  font-family: "Noto Serif Todhri", "Segoe UI Historic", serif;
+}
+
+.font-elbasan {
+  font-family: "Noto Sans Elbasan", "Segoe UI Historic", sans-serif;
+}
+
+.font-elymaic {
+  font-family: "Noto Sans Elymaic", "Segoe UI Historic", sans-serif;
+}
+
+.font-medefaidrin {
+  font-family: "Noto Sans Medefaidrin", "Segoe UI Historic", sans-serif;
+}
+
+.font-beria-erfe {
+  font-family: "Kedebideri", "Segoe UI Historic", sans-serif;
+}
+
+.font-sunuwar {
+  font-family: "Noto Sans Sunuwar", "Segoe UI Historic", sans-serif;
+}
+
+.font-kirat-rai {
+  font-family: "Kanchenjunga", "Segoe UI Historic", sans-serif;
+}
+
+.font-gurung-khema {
+  font-family: "Noto Sans Gurung Khema", "Segoe UI Historic", sans-serif;
+}
+
+.font-ol-onal {
+  font-family: "Noto Serif Ol Onal", "Segoe UI Historic", serif;
+}
+
+.font-nag-mundari {
+  font-family: "Noto Sans Nag Mundari", "Segoe UI Historic", sans-serif;
+}
+
+.font-tulu-tigalari {
+  font-family: "Mallige Unicode", "Segoe UI Historic", serif;
+}
+
+.font-unifont-upper {
+  font-family: "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-garay {
+  font-family: "Wolof Garay Sans Serif", "Unifont Upper", sans-serif;
+  font-weight: 500;
+}
+
+.font-tai-yo {
+  font-family: "Noto Serif Tai Yo", "Unifont Upper", serif;
+  font-weight: 600;
+}
+
+.font-gunjala-gondi {
+  font-family: "Noto Sans Gunjala Gondi", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-masaram-gondi {
+  font-family: "Noto Sans Masaram Gondi", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-warang-citi {
+  font-family: "Noto Sans Warang Citi", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-marchen {
+  font-family: "Noto Sans Marchen", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-pau-cin-hau {
+  font-family: "Noto Sans Pau Cin Hau", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-tolong-siki {
+  font-family: "Ancient Sans", "Noto Sans Tolong Siki", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+  font-feature-settings: "ccmp" 1, "mark" 1, "mkmk" 1;
+}
+
+.font-tibetan {
+  font-family: "Noto Serif Tibetan", "Segoe UI Historic", serif;
+  font-weight: 500;
+}
+
+.font-brahmi {
+  font-family: "Noto Sans Brahmi", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-tai-viet {
+  font-family: "Noto Sans Tai Viet", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.native-script-map-label.font-bhaiksuki,
+.native-script-map-label.font-mahajani,
+.native-script-map-label.font-multani,
+.native-script-map-label.font-khojki,
+.native-script-map-label.font-brahmi,
+.native-script-map-label.font-inscriptional-parthian,
+.native-script-map-label.font-meroitic {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-tibetan,
+.native-script-map-label.font-nandinagari {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-pau-cin-hau,
+.native-script-map-label.font-mro {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-tai-viet,
+.native-script-map-label.font-masaram-gondi,
+.native-script-map-label.font-gurung-khema,
+.native-script-map-label.font-anatolian,
+.native-script-map-label.font-palmyrene,
+.native-script-map-label.font-nabataean {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-hanifi-rohingya {
+  font-size: 12.25px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-kharoshthi,
+.native-script-map-label.font-sora-sompeng,
+.native-script-map-label.font-ol-onal,
+.native-script-map-label.font-tulu-tigalari,
+.native-script-map-label.font-takri,
+.native-script-map-label.font-tamil,
+.native-script-map-label.font-malayalam,
+.native-script-map-label.font-sinhala,
+.native-script-map-label.font-wancho {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-chakma {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.native-script-map-label.font-hebrew,
+.native-script-map-label.font-tolong-siki {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-tai-yo {
+  font-size: 13px;
+  font-weight: 600;
+  -webkit-text-stroke: 0.18px currentColor;
+}
+
+.native-script-map-label.font-warang-citi {
+  font-size: 12.5px;
+  font-weight: 600;
+  -webkit-text-stroke: 0.18px currentColor;
+}
+
+.native-script-map-label.font-marchen,
+.native-script-map-label.font-gunjala-gondi,
+.native-script-map-label.font-odia {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-arabic {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.native-script-map-label.font-egyptian-hieroglyphs {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.bopomofo-popup-title > .bopomofo-part-gap {
+  margin-left: 0.35em;
+  margin-inline-end: 0.4em;
+}
+
+.font-sidetic {
+  font-family: "Lentariso", "Unifont Upper", sans-serif;
+  font-weight: 500;
+}
+
+.font-bamum {
+  font-family: "Noto Sans Bamum", "Segoe UI Historic", sans-serif;
+  font-weight: 600;
+}
+
+.font-cuneiform {
+  font-family: "Noto Sans Cuneiform", "Unifont Upper", "Segoe UI Historic", serif;
+}
+
+.font-linearb {
+  font-family: "Noto Sans Linear B", "Segoe UI Historic", sans-serif;
+}
+
+.font-lineara {
+  font-family: "Noto Sans Linear A", "Segoe UI Historic", sans-serif;
+}
+
+.font-runic {
+  font-family: "Noto Sans Runic", "Segoe UI Historic", sans-serif;
+}
+
+.font-anatolian {
+  font-family: "Noto Sans Anatolian Hieroglyphs", "Unifont Upper", "Segoe UI Historic", sans-serif;
+}
+
+.font-egyptian-hieroglyphs {
+  font-family: "Noto Sans Egyptian Hieroglyphs", "Unifont Upper", "Segoe UI Historic", serif;
+  white-space: pre;
+  text-align: center;
+  line-height: 0.96;
+}
+
+.kemet-hieroglyph-sequence {
+  display: inline-grid;
+  grid-template-columns: max-content max-content;
+  grid-template-rows: repeat(2, 0.5em);
+  align-items: center;
+  vertical-align: -0.05em;
+  font-size: 1.25em;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.01em currentColor;
+  transform: scale(1.2);
+  transform-origin: center center;
+  margin-inline-start: 0.2em;
+  margin-inline-end: 0.25em;
+}
+
+.kemet-hieroglyph-prefix {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  white-space: nowrap;
+}
+
+.kemet-hieroglyph-top,
+.kemet-hieroglyph-bottom {
+  grid-column: 2;
+  position: relative;
+  left: -0.08em;
+  font-size: 0.9em;
+  line-height: 1;
+}
+
+.kemet-hieroglyph-top {
+  grid-row: 1;
+  align-self: start;
+  transform: translateY(-0.45em);
+}
+
+.kemet-hieroglyph-bottom {
+  grid-row: 2;
+  align-self: end;
+  transform: translateY(0.08em);
+}
+
+.native-script-glyph-layout {
+  display: inline-grid;
+  column-gap: 0.06em;
+  row-gap: 0;
+  align-items: center;
+  justify-items: center;
+  line-height: 1;
+  white-space: normal;
+}
+
+.native-script-glyph-groups {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 0.35em;
+  line-height: 1;
+  white-space: normal;
+}
+
+.font-lycian {
+  font-family: "Noto Sans Lycian", "Segoe UI Historic", sans-serif;
+}
+
+.font-lydian {
+  font-family: "Noto Sans Lydian", "Segoe UI Historic", sans-serif;
+}
+
+.font-tangut {
+  font-family: "Noto Serif Tangut", "Segoe UI Historic", serif;
+  font-weight: 600;
+}
+
+.font-nushu {
+  font-family: "Noto Traditional Nushu", "Noto Sans Nushu", "Segoe UI Historic", serif;
+  font-weight: 600;
+}
+
+.font-grantha {
+  font-family: "Noto Sans Grantha", "Segoe UI Historic", serif;
+}
+
+.font-sharada {
+  font-family: "Noto Sans Sharada", "Segoe UI Historic", serif;
+}
+
+.font-cypriot {
+  font-family: "Noto Sans Cypriot", "Segoe UI Historic", sans-serif;
+}
+
+.font-yi {
+  font-family: "Noto Sans Yi", sans-serif;
+  font-weight: 600;
+}
+
+.font-kr {
+  font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-weight: 700;
+}
+
+.font-jp {
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-weight: 700;
+}
+
+.font-carian {
+  font-family: "Noto Sans Carian", "Segoe UI Historic", sans-serif;
+}
+
+.font-hatran {
+  font-family: "Noto Sans Hatran", "Segoe UI Historic", sans-serif;
+}
+
+.font-palmyrene {
+  font-family: "Noto Sans Palmyrene", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-nabataean {
+  font-family: "Noto Sans Nabataean", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-meroitic {
+  font-family: "Noto Sans Meroitic", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-inscriptional-parthian {
+  font-family: "Noto Sans Inscriptional Parthian", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-old-north-arabian {
+  font-family: "Noto Sans Old North Arabian", "Segoe UI Historic", sans-serif;
+}
+
+.font-miao {
+  font-family: "Noto Sans Miao", "Segoe UI Historic", sans-serif;
+}
+
+.font-kharoshthi {
+  font-family: "Noto Sans Kharoshthi", "Segoe UI Historic", sans-serif;
+}
+
+.font-nandinagari {
+  font-family: "Noto Sans Nandinagari", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-khojki {
+  font-family: "Noto Sans Khojki", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-mahajani {
+  font-family: "Noto Sans Mahajani", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-bhaiksuki {
+  font-family: "Noto Sans Bhaiksuki", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-multani {
+  font-family: "Noto Sans Multani", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-takri {
+  font-family: "Noto Sans Takri", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-sora-sompeng {
+  font-family: "Noto Sans Sora Sompeng", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-chakma {
+  font-family: "Noto Sans Chakma", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 400;
+  font-feature-settings: "ccmp" 1, "mark" 1, "mkmk" 1;
+}
+
+.font-wancho {
+  font-family: "Noto Sans Wancho", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-hanifi-rohingya {
+  font-family: "Noto Sans Hanifi Rohingya", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-thaana {
+  font-family: "Noto Sans Thaana", "Segoe UI Historic", sans-serif;
+}
+
+.font-cham {
+  font-family: "Noto Sans Cham", "Segoe UI Historic", sans-serif;
+}
+
+.font-meetei-mayek {
+  font-family: "Noto Sans Meetei Mayek", "Segoe UI Historic", sans-serif;
+}
+
+.font-ol-chiki {
+  font-family: "Noto Sans Ol Chiki", "Segoe UI Historic", sans-serif;
+}
+
+.font-lepcha {
+  font-family: "Noto Sans Lepcha", "Segoe UI Historic", sans-serif;
+}
+
+.font-limbu {
+  font-family: "Noto Sans Limbu", "Segoe UI Historic", sans-serif;
+}
+
+.font-kaithi {
+  font-family: "Noto Sans Kaithi", "Segoe UI Historic", sans-serif;
+}
+
+.font-siddham {
+  font-family: "Noto Sans Siddham", "Segoe UI Historic", sans-serif;
+}
+
+.font-newa {
+  font-family: "Noto Sans Newa", "Segoe UI Historic", sans-serif;
+}
+
+.font-pahawh-hmong {
+  font-family: "Noto Sans Pahawh Hmong", "Segoe UI Historic", sans-serif;
+}
+
+.font-nyiakeng-hmong {
+  font-family: "Noto Serif Nyiakeng Puachue Hmong", "Segoe UI Historic", serif;
+}
+
+.font-mro {
+  font-family: "Noto Sans Mro", "Unifont Upper", "Segoe UI Historic", sans-serif;
+  font-weight: 500;
+}
+
+.font-batak {
+  font-family: "Noto Sans Batak", "Segoe UI Historic", sans-serif;
+}
+
+.font-tagbanwa {
+  font-family: "Noto Sans Tagbanwa", "Segoe UI Historic", sans-serif;
+}
+
+.font-makasar {
+  font-family: "Noto Serif Makasar", "Segoe UI Historic", serif;
+}
+
+.maya-glyph-mask {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask-image: url("/assets/maya-ahk-peten.png");
+  mask-image: url("/assets/maya-ahk-peten.png");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.maya-glyph-halo {
+  filter:
+    drop-shadow(0 0 2px rgba(250, 248, 244, 0.96))
+    drop-shadow(0 0 4px rgba(250, 248, 244, 0.85));
+}
+
+/* Scrollbar invisible until user scrolls (used on script explainer popup so Breakdown stays hidden until scrolled) */
+.scroll-only-bar {
+  scrollbar-width: none;
+}
+.scroll-only-bar.is-scrolling {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(154, 141, 124, 0.65) transparent;
+}
+.scroll-only-bar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scroll-only-bar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-only-bar::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9999px;
+}
+.scroll-only-bar.is-scrolling::-webkit-scrollbar-thumb {
+  background-color: rgba(154, 141, 124, 0.65);
+}
+
+@keyframes flag-gentle-wave {
+  0%, 100% {
+    transform: perspective(280px) rotateY(0deg) scaleX(1);
+  }
+  25% {
+    transform: perspective(280px) rotateY(6deg) scaleX(0.985);
+  }
+  50% {
+    transform: perspective(280px) rotateY(-4.5deg) scaleX(0.99);
+  }
+  75% {
+    transform: perspective(280px) rotateY(3.5deg) scaleX(0.993);
+  }
+}
+
+.waving-flag-wrap {
+  transform-origin: left center;
+  animation: flag-gentle-wave 3.4s ease-in-out infinite;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  overflow: hidden;
+}
+
+.waving-flag-wrap:hover {
+  animation: none;
+  transform: perspective(280px) rotateY(0deg) scaleX(1);
+}
+

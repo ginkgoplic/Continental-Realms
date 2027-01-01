@@ -1,0 +1,8 @@
+{
+  "name": "Continental Realms",
+  "description": "An interactive map of continental realms across the globe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
