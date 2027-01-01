@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/Continental-Realms/'
+    base: '/Continental-Realms/',
     plugins: [
       react(),
       tailwindcss(),
