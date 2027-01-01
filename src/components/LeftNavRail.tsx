@@ -1,4 +1,6 @@
 import { Globe2, Layers } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
+import { UI_STRINGS } from '../i18n/ui';
 import type { PageId } from '../types';
 
 interface LeftNavRailProps {
@@ -21,6 +23,8 @@ const NAV_ITEMS = SHOW_COUNTRIES_LAYER
  * Floating editorial title banner atop the map.
  */
 export function AtlasTitleBanner({ onHome }: { onHome: () => void }) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
   return (
     <div className="pointer-events-none fixed top-3 left-1/2 -translate-x-1/2 z-40 px-3 max-w-[calc(100vw-8rem)]">
       <button
@@ -37,7 +41,7 @@ export function AtlasTitleBanner({ onHome }: { onHome: () => void }) {
               Orbis Terrarvm
             </span>
             <span className="font-display text-[13px] sm:text-[15px] italic text-[#524B43] leading-tight whitespace-nowrap">
-              Continental Realms of the World
+              {ui.bannerSubtitle}
             </span>
           </span>
           <span className="flex h-[18px] sm:h-[22px] items-center" aria-hidden="true">
@@ -53,16 +57,20 @@ export function AtlasTitleBanner({ onHome }: { onHome: () => void }) {
  * Vertical left navigation bar (hidden when only the primary Realms view is active).
  */
 export function LeftNavRail({ activePage, onNavigate }: LeftNavRailProps) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
   if (NAV_ITEMS.length <= 1) return null;
+
+  const localizedLabel = (id: PageId) => (id === 'provinces' ? ui.navRealms : ui.navCountries);
 
   return (
     <>
       {/* Desktop Left Vertical Rail */}
       <nav
-        aria-label="Primary sections"
+        aria-label={ui.navAriaLabel}
         className="hidden md:flex flex-col fixed left-3 top-1/2 -translate-y-1/2 z-40 bg-[#FAF8F4]/94 backdrop-blur-md border border-[#C2B7A6] rounded shadow-md p-1.5 gap-1"
       >
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ id, icon: Icon }) => {
           const active = activePage === id;
           return (
             <button
@@ -83,7 +91,7 @@ export function LeftNavRail({ activePage, onNavigate }: LeftNavRailProps) {
                 aria-hidden="true"
               />
               <span className="text-[10.5px] font-medium leading-none tracking-tight whitespace-nowrap">
-                {label}
+                {localizedLabel(id)}
               </span>
             </button>
           );
@@ -92,10 +100,10 @@ export function LeftNavRail({ activePage, onNavigate }: LeftNavRailProps) {
 
       {/* Mobile Compact Bottom Bar */}
       <nav
-        aria-label="Primary sections"
+        aria-label={ui.navAriaLabel}
         className="md:hidden fixed bottom-2 left-2 right-2 z-40 grid grid-cols-2 bg-[#FAF8F4]/96 backdrop-blur-md border border-[#C2B7A6] rounded shadow-lg p-1 gap-0.5"
       >
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ id, icon: Icon }) => {
           const active = activePage === id;
           return (
             <button
@@ -108,7 +116,7 @@ export function LeftNavRail({ activePage, onNavigate }: LeftNavRailProps) {
               }`}
             >
               <Icon className="w-3.5 h-3.5 mb-0.5" aria-hidden="true" />
-              <span className="text-[9.5px] font-medium leading-none truncate">{label}</span>
+              <span className="text-[9.5px] font-medium leading-none truncate">{localizedLabel(id)}</span>
             </button>
           );
         })}

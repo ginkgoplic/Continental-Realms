@@ -10,12 +10,12 @@ import {
   type MutableRefObject,
 } from 'react';
 import {
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
   Globe,
-  Map as MapIcon,
   Minus,
   Plus,
   RotateCcw,
@@ -24,6 +24,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
+import { UI_STRINGS } from '../i18n/ui';
 import {
   FIRST_COUNTRIES,
   LANGUAGE_FAMILY_LEGEND,
@@ -722,11 +724,32 @@ export function UnifiedAtlasMap({
   const [showAdditionalNames, setShowAdditionalNames] = useState(false);
   const [showSimplifiedRealms, setShowSimplifiedRealms] = useState(false);
   const worldGlobeRef = useRef<WorldProvincesGlobeHandle | null>(null);
-  const [worldProjectionMode, setWorldProjectionMode] = useState<'globe' | 'atlas'>('globe');
+  const worldProjectionMode: 'globe' | 'atlas' = 'globe';
   const [worldGlobeZoom, setWorldGlobeZoom] = useState(ACTIVE_DEFAULT_GLOBE_VIEW.zoom);
+  const { lang, setLang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    onWorldProjectionModeChange?.(worldProjectionMode);
-  }, [onWorldProjectionModeChange, worldProjectionMode]);
+    onWorldProjectionModeChange?.('globe');
+  }, [onWorldProjectionModeChange]);
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const handleOutside = (ev: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(ev.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleEsc = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setLangMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [langMenuOpen]);
   const handleWorldGlobeZoomChange = useCallback((z: number) => {
     setWorldGlobeZoom((prev) => (Math.abs(prev - z) < 0.04 ? prev : z));
   }, []);
@@ -4008,111 +4031,141 @@ export function UnifiedAtlasMap({
       {/* BOTTOM-LEFT: Zoom Controls (+ / − / Reset / Opacity Slider) */}
       <div className="absolute bottom-4 left-3 md:left-4 z-20 flex items-center gap-2">
         <div
-          aria-label="Map zoom controls"
-          className="inline-flex items-center bg-[#FAF8F4]/94 backdrop-blur-sm border border-[#C9BFAF] rounded shadow-xs overflow-hidden"
+          ref={langMenuRef}
+          className="relative"
         >
-          <button
-            type="button"
-            onClick={() => zoomCenter(1.4)}
-            aria-label="Zoom in"
-            className="w-8 h-8 flex items-center justify-center text-[#1A1816] hover:bg-[#ECE5D9] cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => zoomCenter(0.72)}
-            disabled={
-              useLeafletCountries
-                ? leafletZoom <= 0.57
-                : useWorldProvincesGlobe
-                ? worldProjectionMode === 'atlas'
-                  ? worldGlobeZoom <= 1.05
-                  : worldGlobeZoom <= 0.95
-                : !isZoomed
-            }
-            aria-label="Zoom out"
-            className="w-8 h-8 flex items-center justify-center text-[#1A1816] hover:bg-[#ECE5D9] disabled:opacity-40 border-l border-[#D6CCBC] cursor-pointer"
-          >
-            <Minus className="w-3.5 h-3.5" />
-          </button>
-          {(useLeafletCountries
-            ? Math.abs(leafletZoom - 1.0) > 0.06
-            : useWorldProvincesGlobe
-            ? worldProjectionMode === 'atlas'
-              ? Math.abs(worldGlobeZoom - 1.0) > 0.12
-              : Math.abs(worldGlobeZoom - ACTIVE_DEFAULT_GLOBE_VIEW.zoom) > 0.15
-            : isZoomed) && (
-            <button
-              type="button"
-              onClick={resetZoom}
-              title={
-                useWorldProvincesGlobe
-                  ? worldProjectionMode === 'atlas'
-                    ? 'Reset atlas to full world view'
-                    : `Reset globe to ${ACTIVE_DEFAULT_GLOBE_VIEW.label}`
-                  : 'Reset zoom to Canada view'
-              }
-              className="px-2.5 h-8 text-[11px] font-mono font-medium text-[#4B2E6B] hover:bg-[#EFEBF5] border-l border-[#D6CCBC] cursor-pointer"
+          {langMenuOpen && (
+            <div
+              role="menu"
+              aria-label={ui.langMenuAria}
+              className="absolute bottom-full left-0 mb-2 min-w-[144px] rounded border border-[#C9BFAF] bg-[#FAF8F4]/98 shadow-lg backdrop-blur-sm p-1 space-y-0.5 z-30"
             >
-              {useLeafletCountries
-                ? `${leafletZoom.toFixed(1)}×`
-                : useWorldProvincesGlobe
-                ? worldProjectionMode === 'atlas'
-                  ? `${worldGlobeZoom.toFixed(1)}×`
-                  : `${worldGlobeZoom.toFixed(1)}`
-                : `${mapTransform.scale.toFixed(1)}×`}
-            </button>
-          )}
-          {useWorldProvincesGlobe && (
-            <button
-              type="button"
-              onClick={() =>
-                setWorldProjectionMode((prev) => (prev === 'globe' ? 'atlas' : 'globe'))
-              }
-              aria-label={
-                worldProjectionMode === 'globe'
-                  ? 'Switch to flat Equal Earth atlas'
-                  : 'Switch to 3D globe'
-              }
-              title={
-                worldProjectionMode === 'globe'
-                  ? 'Switch to flat Equal Earth atlas'
-                  : 'Switch to 3D globe'
-              }
-              className="px-2.5 h-8 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1A1816] hover:bg-[#ECE5D9] border-l border-[#D6CCBC] cursor-pointer whitespace-nowrap"
-            >
-              {worldProjectionMode === 'globe' ? (
-                <>
-                  <MapIcon className="w-3.5 h-3.5" />
-                  <span>Atlas</span>
-                </>
-              ) : (
-                <>
-                  <Globe className="w-3.5 h-3.5" />
-                  <span>Globe</span>
-                </>
-              )}
-            </button>
-          )}
-          {useLeafletCountries && showIndigenousCountries && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 h-8 border-l border-[#D6CCBC]">
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={countryOpacity}
-                onChange={(e) => setCountryOpacity(parseFloat(e.target.value))}
-                aria-label="First Countries shape transparency"
-                title="Adjust territory shape opacity"
-                className="w-16 sm:w-20 h-1.5 accent-[#1A1816] cursor-pointer"
-              />
-              <span className="font-mono text-[10.5px] font-medium text-[#524B43] tabular-nums w-8 text-right">
-                {Math.round(countryOpacity * 100)}%
-              </span>
+              <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[#6A6158] select-none">
+                {ui.langMenuLabel}
+              </div>
+              {([
+                { code: 'en', label: ui.langOptionEn },
+                { code: 'fr', label: ui.langOptionFr },
+                { code: 'es', label: ui.langOptionEs },
+              ] as const).map((opt) => {
+                const active = lang === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    onClick={() => {
+                      setLang(opt.code);
+                      setLangMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded text-xs cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-[#ECE5D9] text-[#1A1816] font-semibold'
+                        : 'text-[#3F3A34] hover:bg-[#ECE5D9]/70 font-medium'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="font-mono text-[10.5px] font-bold uppercase text-[#8B1A1A] w-5 text-left">
+                        {opt.code}
+                      </span>
+                      <span>{opt.label}</span>
+                    </span>
+                    {active && <Check className="w-3.5 h-3.5 text-[#8B1A1A] shrink-0" />}
+                  </button>
+                );
+              })}
             </div>
           )}
+          <div
+            aria-label={ui.zoomControlsAria}
+            className="inline-flex items-center bg-[#FAF8F4]/94 backdrop-blur-sm border border-[#C9BFAF] rounded shadow-xs overflow-hidden"
+          >
+            <button
+              type="button"
+              onClick={() => zoomCenter(1.4)}
+              aria-label={ui.zoomIn}
+              className="w-8 h-8 flex items-center justify-center text-[#1A1816] hover:bg-[#ECE5D9] cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => zoomCenter(0.72)}
+              disabled={
+                useLeafletCountries
+                  ? leafletZoom <= 0.57
+                  : useWorldProvincesGlobe
+                  ? worldGlobeZoom <= 0.95
+                  : !isZoomed
+              }
+              aria-label={ui.zoomOut}
+              className="w-8 h-8 flex items-center justify-center text-[#1A1816] hover:bg-[#ECE5D9] disabled:opacity-40 border-l border-[#D6CCBC] cursor-pointer"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            {(useLeafletCountries
+              ? Math.abs(leafletZoom - 1.0) > 0.06
+              : useWorldProvincesGlobe
+              ? Math.abs(worldGlobeZoom - ACTIVE_DEFAULT_GLOBE_VIEW.zoom) > 0.15
+              : isZoomed) && (
+              <button
+                type="button"
+                onClick={resetZoom}
+                title={
+                  useWorldProvincesGlobe
+                    ? ui.resetGlobeTitle(
+                        ui.viewLabels[ACTIVE_DEFAULT_GLOBE_VIEW.id] ??
+                          ACTIVE_DEFAULT_GLOBE_VIEW.label
+                      )
+                    : ui.resetCanadaTitle
+                }
+                className="px-2.5 h-8 text-[11px] font-mono font-medium text-[#4B2E6B] hover:bg-[#EFEBF5] border-l border-[#D6CCBC] cursor-pointer"
+              >
+                {useLeafletCountries
+                  ? `${leafletZoom.toFixed(1)}×`
+                  : useWorldProvincesGlobe
+                  ? `${worldGlobeZoom.toFixed(1)}`
+                  : `${mapTransform.scale.toFixed(1)}×`}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setLangMenuOpen((v) => !v)}
+              aria-label={ui.langButtonAria}
+              aria-expanded={langMenuOpen}
+              aria-haspopup="menu"
+              title={ui.langButtonTitle}
+              className={`px-2.5 h-8 inline-flex items-center gap-1.5 text-[11px] font-medium border-l border-[#D6CCBC] cursor-pointer whitespace-nowrap transition-colors ${
+                langMenuOpen
+                  ? 'bg-[#1A1816] text-[#FAF8F4]'
+                  : 'text-[#1A1816] hover:bg-[#ECE5D9]'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span className="font-mono font-semibold uppercase tracking-wide">
+                {lang}
+              </span>
+            </button>
+            {useLeafletCountries && showIndigenousCountries && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 h-8 border-l border-[#D6CCBC]">
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={countryOpacity}
+                  onChange={(e) => setCountryOpacity(parseFloat(e.target.value))}
+                  aria-label={ui.opacityAria}
+                  title={ui.opacityTitle}
+                  className="w-16 sm:w-20 h-1.5 accent-[#1A1816] cursor-pointer"
+                />
+                <span className="font-mono text-[10.5px] font-medium text-[#524B43] tabular-nums w-8 text-right">
+                  {Math.round(countryOpacity * 100)}%
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -4123,7 +4176,7 @@ export function UnifiedAtlasMap({
             {controlsOpen && (
               <div
                 role="region"
-                aria-label="Map layer controls"
+                aria-label={ui.mapLayerControlsAria}
                 className="absolute bottom-full right-0 mb-2 w-[268px] rounded border border-[#C9BFAF] bg-[#FAF8F4]/98 shadow-lg backdrop-blur-sm p-1.5 space-y-1"
               >
                 <button
@@ -4132,7 +4185,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showIndigenousCountries}
                   className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>First Countries</span>
+                  <span>{ui.firstCountries}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showIndigenousCountries
@@ -4145,14 +4198,10 @@ export function UnifiedAtlasMap({
                   type="button"
                   onClick={() => setCanadaOnly((v) => !v)}
                   aria-pressed={canadaOnly}
-                  title={
-                    canadaOnly
-                      ? 'Showing territories clipped to Canada (click for full cross-border territories)'
-                      : 'Showing full cross-border territories'
-                  }
+                  title={canadaOnly ? ui.canadaOnlyTitleOn : ui.canadaOnlyTitleOff}
                   className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Canada Only</span>
+                  <span>{ui.canadaOnly}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       canadaOnly
@@ -4168,7 +4217,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showModernBorders}
                   className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Modern Borders</span>
+                  <span>{ui.modernBorders}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showModernBorders
@@ -4183,7 +4232,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showDottedLines}
                   className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Dotted Lines</span>
+                  <span>{ui.dottedLines}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showDottedLines
@@ -4202,7 +4251,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showTreaties}
                   className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Treaty View</span>
+                  <span>{ui.treatyView}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showTreaties
@@ -4222,9 +4271,9 @@ export function UnifiedAtlasMap({
                   className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
                   <span className="flex items-center gap-1.5">
-                    <span>Reserves</span>
+                    <span>{ui.reserves}</span>
                     {reservesLoading && reservesActive && (
-                      <span className="text-[10px] text-[#6A6158] font-normal">Loading…</span>
+                      <span className="text-[10px] text-[#6A6158] font-normal">{ui.loading}</span>
                     )}
                   </span>
                   <span
@@ -4240,25 +4289,25 @@ export function UnifiedAtlasMap({
                     <div className="border-t border-[#E0D6C6] my-1" />
                     <div className="px-2 pt-1 pb-1.5">
                       <span className="block text-[10px] font-medium uppercase tracking-wider text-[#6A6158] mb-1">
-                        Labels
+                        {ui.labels}
                       </span>
                       <div
                         role="group"
-                        aria-label="Map label mode"
+                        aria-label={ui.mapLabelModeAria}
                         className="grid grid-cols-5 gap-0.5 p-0.5 bg-[#EBE5DA] rounded border border-[#D6CCBC]"
                       >
                         {(['all', 'basic', 'english', 'native', 'only'] as const).map((m) => {
                           const active = labelMode === m;
                           const btnLabel =
                             m === 'all'
-                              ? 'All'
+                              ? ui.labelModeAll
                               : m === 'basic'
-                              ? 'Basic'
+                              ? ui.labelModeBasic
                               : m === 'english'
-                              ? 'English'
+                              ? ui.labelModeEnglish
                               : m === 'native'
-                              ? 'Native'
-                              : 'Only';
+                              ? ui.labelModeNative
+                              : ui.labelModeOnly;
                           return (
                             <button
                               key={m}
@@ -4292,7 +4341,7 @@ export function UnifiedAtlasMap({
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Map Layers</span>
+              <span>{ui.mapLayers}</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform ${controlsOpen ? 'rotate-180' : ''}`}
                 aria-hidden="true"
@@ -4304,7 +4353,7 @@ export function UnifiedAtlasMap({
             {controlsOpen && (
               <div
                 role="region"
-                aria-label="Provinces map layer controls"
+                aria-label={ui.provincesLayerControlsAria}
                 className="absolute bottom-full right-0 mb-2 w-[268px] rounded border border-[#C9BFAF] bg-[#FAF8F4]/98 shadow-lg backdrop-blur-sm p-1.5 space-y-1"
               >
                 {/* Hidden for now; set to true to restore Canadian Provinces, Global Provinces, and Region States toggles */}
@@ -4316,7 +4365,7 @@ export function UnifiedAtlasMap({
                       aria-pressed={showCanadianProvinces}
                       className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                     >
-                      <span>Canadian Provinces</span>
+                      <span>{ui.canadianProvinces}</span>
                       <span
                         className={`w-2.5 h-2.5 rounded-xs border ${
                           showCanadianProvinces
@@ -4331,7 +4380,7 @@ export function UnifiedAtlasMap({
                       aria-pressed={showGlobalProvinces}
                       className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                     >
-                      <span>Global Provinces</span>
+                      <span>{ui.globalProvinces}</span>
                       <span
                         className={`w-2.5 h-2.5 rounded-xs border ${
                           showGlobalProvinces
@@ -4346,7 +4395,7 @@ export function UnifiedAtlasMap({
                       aria-pressed={showRegionStatesLayer}
                       className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                     >
-                      <span>Region States</span>
+                      <span>{ui.regionStates}</span>
                       <span
                         className={`w-2.5 h-2.5 rounded-xs border ${
                           showRegionStatesLayer
@@ -4364,7 +4413,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showWorldlyRealms}
                   className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Worldly Realms</span>
+                  <span>{ui.worldlyRealms}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showWorldlyRealms
@@ -4379,7 +4428,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showRealmCharacters}
                   className="w-full flex items-center justify-between gap-2 pl-5 pr-2.5 py-1 rounded text-[11.5px] font-medium text-[#524B43] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Characters</span>
+                  <span>{ui.characters}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showRealmCharacters
@@ -4394,7 +4443,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showAdditionalScripts}
                   className="w-full flex items-center justify-between gap-2 pl-5 pr-2.5 py-1 rounded text-[11.5px] font-medium text-[#524B43] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Additional Scripts</span>
+                  <span>{ui.additionalScripts}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showAdditionalScripts
@@ -4409,7 +4458,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showAdditionalNames}
                   className="w-full flex items-center justify-between gap-2 pl-5 pr-2.5 py-1 rounded text-[11.5px] font-medium text-[#524B43] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Additional Names</span>
+                  <span>{ui.additionalNames}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showAdditionalNames
@@ -4424,7 +4473,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showSimplifiedRealms}
                   className="w-full flex items-center justify-between gap-2 pl-5 pr-2.5 py-1 rounded text-[11.5px] font-medium text-[#524B43] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Simplified</span>
+                  <span>{ui.simplified}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showSimplifiedRealms
@@ -4440,7 +4489,7 @@ export function UnifiedAtlasMap({
                   aria-pressed={showModernBorders}
                   className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-xs font-medium text-[#1A1816] hover:bg-[#ECE5D9] transition-colors cursor-pointer text-left"
                 >
-                  <span>Modern Borders</span>
+                  <span>{ui.modernBorders}</span>
                   <span
                     className={`w-2.5 h-2.5 rounded-xs border ${
                       showModernBorders
@@ -4462,7 +4511,7 @@ export function UnifiedAtlasMap({
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Map Layers</span>
+              <span>{ui.mapLayers}</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform ${controlsOpen ? 'rotate-180' : ''}`}
                 aria-hidden="true"
@@ -4480,7 +4529,7 @@ export function UnifiedAtlasMap({
                 : 'bg-[#FAF8F4]/92 text-[#1A1816] border-[#C9BFAF] hover:bg-[#FAF8F4]'
             }`}
           >
-            Modern Borders: {showModernBorders ? 'On' : 'Off'}
+            {showModernBorders ? ui.modernBordersOn : ui.modernBordersOff}
           </button>
         )}
       </div>

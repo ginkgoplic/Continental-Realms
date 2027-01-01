@@ -16,7 +16,6 @@ import { X } from 'lucide-react';
 import { publicUrl } from '../utils/publicUrl';
 import {
   MACRO_REALM_LABELS,
-  SCRIPT_HISTORY_NOTES,
   WORLD_REALM_METADATA,
   filterAfroeurasiaRealmGeometry,
   type GlyphBreakdownItem,
@@ -28,11 +27,17 @@ import {
   type WordNotePart,
 } from '../data/worldRealmsMetadata';
 import {
-  buildGlyphBreakdown,
   getScriptDirection,
   getScriptWikipediaUrl,
   type ScriptDirection,
 } from '../data/scriptBreakdowns';
+import { useLanguage } from '../contexts/LanguageContext';
+import { UI_STRINGS, getLocalizedScriptName } from '../i18n/ui';
+import {
+  getLocalizedAnchorContent,
+  getLocalizedMacroRealm,
+  getLocalizedRealmFields,
+} from '../i18n/frRealmData';
 import {
   WorldEqualEarthCanvas,
   type EqualEarthCanvasHandle,
@@ -169,6 +174,7 @@ interface NaProvincesDataset {
 interface SelectedInfo {
   layer: 'Realm' | 'Macro-Region' | 'Region State' | 'Canadian Province' | 'Global Province';
   realmId?: string;
+  macroId?: string;
   highlightRealmIds?: string[];
   excludeNewGuinea?: boolean;
   title: string;
@@ -182,6 +188,8 @@ interface SelectedInfo {
 }
 
 interface SelectedScriptInfo {
+  realmId?: string;
+  anchorIndex?: number;
   text: string;
   glyphGroups?: MapGlyphGroup[];
   scriptName: string;
@@ -216,6 +224,7 @@ interface LabelDescriptor {
   key: string;
   kind: LabelKind;
   realmId?: string;
+  anchorIndex?: number;
   macroMeta?: MacroRealmLabelMeta;
   lon: number;
   lat: number;
@@ -722,6 +731,11 @@ export const WorldProvincesGlobeMap = forwardRef<
   },
   ref
 ) {
+  const { lang } = useLanguage();
+  const ui = UI_STRINGS[lang];
+  const langRef = useRef(lang);
+  langRef.current = lang;
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const labelLayerRef = useRef<HTMLDivElement | null>(null);
   const labelNodesRef = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -899,8 +913,9 @@ export const WorldProvincesGlobeMap = forwardRef<
 
   // Select a Realm by ID (shared between clicking Realm land polygon AND clicking Realm name!)
   const selectRealmById = useCallback((rId: string) => {
+    const curLang = langRef.current;
     const rec = dataRef.current.realmsData?.realms.find((r) => r.id === rId);
-    const meta = WORLD_REALM_METADATA[rId];
+    const meta = getLocalizedRealmFields(WORLD_REALM_METADATA[rId], curLang);
     if (!meta && !rec) return;
     setSelectedScript(null);
     setPinnedScriptPos(null);
@@ -908,7 +923,7 @@ export const WorldProvincesGlobeMap = forwardRef<
       layer: 'Realm',
       realmId: rId,
       highlightRealmIds: [rId],
-      title: meta?.basicName ?? rec?.basicName ?? 'Realm',
+      title: meta?.basicName ?? rec?.basicName ?? UI_STRINGS[curLang].realmFallbackLabel,
       hanzi: meta?.hanzi ?? rec?.hanzi ?? undefined,
       englishNames: meta?.englishNames,
       subtitleParts: meta?.subtitleParts,
@@ -921,19 +936,77 @@ export const WorldProvincesGlobeMap = forwardRef<
 
   // Select a Macro-Region (e.g. 美洲 / Abya Yala / America highlights all three Americas realms in red)
   const selectMacroRealm = useCallback((macro: MacroRealmLabelMeta) => {
+    const loc = getLocalizedMacroRealm(macro, langRef.current);
     setSelectedScript(null);
     setPinnedScriptPos(null);
     setSelectedInfo({
       layer: 'Macro-Region',
-      highlightRealmIds: macro.realmIds,
+      macroId: macro.id,
+      highlightRealmIds: loc.realmIds,
       excludeNewGuinea: macro.id === 'macro-world-island',
-      title: macro.lines.join(' · '),
-      hanzi: macro.hanzi,
+      title: loc.lines.join(' · '),
+      hanzi: loc.hanzi,
       color: '#B31B1B',
-      desc: macro.description,
-      hanziNote: macro.hanziNote || undefined,
+      desc: loc.description,
+      hanziNote: loc.hanziNote || undefined,
     });
   }, []);
+
+  // Live-refresh open Realm / Macro-Region / Script popup cards when language switches
+  useEffect(() => {
+    setSelectedInfo((prev) => {
+      if (!prev) return prev;
+      if (prev.layer === 'Realm' && prev.realmId) {
+        const meta = getLocalizedRealmFields(WORLD_REALM_METADATA[prev.realmId], lang);
+        const rec = dataRef.current.realmsData?.realms.find((r) => r.id === prev.realmId);
+        if (!meta && !rec) return prev;
+        return {
+          ...prev,
+          title: meta?.basicName ?? rec?.basicName ?? UI_STRINGS[lang].realmFallbackLabel,
+          hanzi: meta?.hanzi ?? rec?.hanzi ?? undefined,
+          englishNames: meta?.englishNames,
+          subtitleParts: meta?.subtitleParts,
+          desc: meta?.etymology || (rec?.desc ? cleanDescription(rec.desc) : undefined),
+          hanziNote: meta?.hanziNote || undefined,
+        };
+      }
+      if (prev.layer === 'Macro-Region' && prev.macroId) {
+        const baseMacro = MACRO_REALM_LABELS.find((m) => m.id === prev.macroId);
+        if (!baseMacro) return prev;
+        const loc = getLocalizedMacroRealm(baseMacro, lang);
+        return {
+          ...prev,
+          title: loc.lines.join(' · '),
+          hanzi: loc.hanzi,
+          desc: loc.description,
+          hanziNote: loc.hanziNote || undefined,
+        };
+      }
+      return prev;
+    });
+
+    setSelectedScript((prev) => {
+      if (!prev || !prev.realmId || prev.anchorIndex === undefined) return prev;
+      const meta = WORLD_REALM_METADATA[prev.realmId];
+      const anchor = meta?.nativeAnchors?.[prev.anchorIndex];
+      if (!meta || !anchor) return prev;
+      const realmName = meta.basicName ?? UI_STRINGS[lang].realmFallbackLabel;
+      const localized = getLocalizedAnchorContent(prev.realmId, anchor, realmName, lang);
+      return {
+        ...prev,
+        realmName,
+        wordNote: localized.wordNote,
+        wordNoteParts: localized.wordNoteParts,
+        scriptHistory: localized.scriptHistory,
+        breakdown: localized.breakdown,
+        breakdownItems: localized.breakdownItems,
+        breakdownNote: localized.breakdownNote,
+        pronunciationRows: localized.pronunciationRows,
+        syllableBreakdown: localized.syllableBreakdown,
+        noteImageLabel: localized.noteImageLabel,
+      };
+    });
+  }, [lang]);
 
   // Sync highlighted Realm land polygon(s) on the map whenever selectedInfo changes
   useEffect(() => {
@@ -1292,8 +1365,12 @@ export const WorldProvincesGlobeMap = forwardRef<
           const tr = scriptTooltipTranslitRef.current;
           const nm = scriptTooltipNameRef.current;
           if (!container || !tip || !tr || !nm) return;
+          const curLang = langRef.current;
           tr.textContent = desc.transliteration || desc.text;
-          nm.textContent = desc.tooltipScriptName || desc.scriptName || 'Script';
+          nm.textContent = getLocalizedScriptName(
+            desc.tooltipScriptName || desc.scriptName || UI_STRINGS[curLang].scriptFallbackLabel,
+            curLang
+          );
           const rect = container.getBoundingClientRect();
           const px = ev.clientX - rect.left;
           const py = ev.clientY - rect.top;
@@ -1314,6 +1391,7 @@ export const WorldProvincesGlobeMap = forwardRef<
         el.addEventListener('click', (ev) => {
           ev.stopPropagation();
           hideTip();
+          const curLang = langRef.current;
           const container = containerRef.current;
           const rect = container?.getBoundingClientRect();
           const clickX = rect ? ev.clientX - rect.left : 240;
@@ -1321,27 +1399,43 @@ export const WorldProvincesGlobeMap = forwardRef<
           const cw = container?.clientWidth ?? 900;
           const ch = container?.clientHeight ?? 620;
           const meta = desc.realmId ? WORLD_REALM_METADATA[desc.realmId] : undefined;
-          const realmName = meta?.basicName ?? 'Realm';
-          const sName = desc.scriptName || 'Script';
+          const realmName = meta?.basicName ?? UI_STRINGS[curLang].realmFallbackLabel;
+          const sName = desc.scriptName || UI_STRINGS[curLang].scriptFallbackLabel;
           const translit = desc.transliteration || desc.text;
+          const localized = getLocalizedAnchorContent(
+            desc.realmId,
+            {
+              script: sName,
+              text: desc.text,
+              transliteration: translit,
+              wordNote: desc.wordNote,
+              wordNoteParts: desc.wordNoteParts,
+              scriptHistory: desc.scriptHistory,
+              breakdown: desc.breakdown,
+              breakdownItems: desc.breakdownItems,
+              breakdownNote: desc.breakdownNote,
+              pronunciationRows: desc.pronunciationRows,
+              syllableBreakdown: desc.syllableBreakdown,
+              noteImageLabel: desc.noteImageLabel,
+            },
+            realmName,
+            curLang
+          );
           const pinned = pinnedScriptPosRef.current;
           setSelectedScript({
+            realmId: desc.realmId,
+            anchorIndex: desc.anchorIndex,
             text: desc.text,
             glyphGroups: desc.glyphGroups,
             scriptName: sName,
             transliteration: translit,
             realmName,
-            wordNote:
-              desc.wordNote ||
-              `Renders the realm name ${realmName} in ${sName}.`,
-            wordNoteParts: desc.wordNoteParts,
-            scriptHistory:
-              desc.scriptHistory ||
-              SCRIPT_HISTORY_NOTES[sName] ||
-              `${sName} is a historical or living writing system associated with the ${realmName} region.`,
-            breakdown: buildGlyphBreakdown(desc.text, sName, translit, desc.breakdown),
-            breakdownItems: desc.breakdownItems,
-            breakdownNote: desc.breakdownNote,
+            wordNote: localized.wordNote,
+            wordNoteParts: localized.wordNoteParts,
+            scriptHistory: localized.scriptHistory,
+            breakdown: localized.breakdown,
+            breakdownItems: localized.breakdownItems,
+            breakdownNote: localized.breakdownNote,
             breakParts: desc.breakParts,
             imageUrl: desc.imageUrl,
             imageAspect: desc.imageAspect,
@@ -1349,9 +1443,9 @@ export const WorldProvincesGlobeMap = forwardRef<
             noteImageUrl: desc.noteImageUrl,
             noteImageAspect: desc.noteImageAspect,
             noteImageHeight: desc.noteImageHeight,
-            noteImageLabel: desc.noteImageLabel,
-            pronunciationRows: desc.pronunciationRows,
-            syllableBreakdown: desc.syllableBreakdown,
+            noteImageLabel: localized.noteImageLabel,
+            pronunciationRows: localized.pronunciationRows,
+            syllableBreakdown: localized.syllableBreakdown,
             fontClass: desc.fontClass,
             verticalKind: desc.verticalKind,
             direction: getScriptDirection(sName, desc.verticalKind, desc.direction),
@@ -1523,11 +1617,12 @@ export const WorldProvincesGlobeMap = forwardRef<
       });
       const scale = Math.max(0.85, Math.min(1.22, 0.8 + zoom * 0.08));
       const opacity = zoom > 6.5 ? 0.58 : 0.96;
+      const curLang = langRef.current;
       const modeSig = `c${vis.showRealmCharacters ? 1 : 0}n${vis.showAdditionalNames ? 1 : 0}s${
         vis.showSimplifiedRealms ? 1 : 0
-      }`;
+      }l${curLang}`;
       for (const realm of sortedRealms) {
-        const meta = WORLD_REALM_METADATA[realm.id];
+        const meta = getLocalizedRealmFields(WORLD_REALM_METADATA[realm.id], curLang);
         const [lon, lat] =
           isAtlas && meta?.atlasCenter
             ? meta.atlasCenter
@@ -1653,16 +1748,17 @@ export const WorldProvincesGlobeMap = forwardRef<
       if (vis.showAdditionalNames) {
         const macroScale = Math.max(0.88, Math.min(1.18, 0.82 + zoom * 0.06));
         const macroOpacity = zoom > 6.2 ? 0.36 : 0.68;
-        const charSig = `c${vis.showRealmCharacters ? 1 : 0}s${vis.showSimplifiedRealms ? 1 : 0}`;
+        const charSig = `c${vis.showRealmCharacters ? 1 : 0}s${vis.showSimplifiedRealms ? 1 : 0}l${curLang}`;
         for (const macro of MACRO_REALM_LABELS) {
+          const locMacro = getLocalizedMacroRealm(macro, curLang);
           const macroTitle =
-            vis.showSimplifiedRealms && macro.simplifiedTitle
-              ? macro.simplifiedTitle
-              : macro.title;
+            vis.showSimplifiedRealms && locMacro.simplifiedTitle
+              ? locMacro.simplifiedTitle
+              : locMacro.title;
           const macroSub =
-            vis.showSimplifiedRealms && macro.simplifiedSubtitle
-              ? macro.simplifiedSubtitle
-              : macro.subtitle;
+            vis.showSimplifiedRealms && locMacro.simplifiedSubtitle
+              ? locMacro.simplifiedSubtitle
+              : locMacro.subtitle;
           place(
             {
               key: `mr-${macro.id}-${charSig}`,
@@ -1671,7 +1767,7 @@ export const WorldProvincesGlobeMap = forwardRef<
               lon: macro.center[0],
               lat: macro.center[1],
               text: macroTitle,
-              hanzi: vis.showRealmCharacters ? macro.hanzi : undefined,
+              hanzi: vis.showRealmCharacters ? locMacro.hanzi : undefined,
               macroSubtitle: macroSub,
             },
             macroOpacity,
@@ -1702,9 +1798,10 @@ export const WorldProvincesGlobeMap = forwardRef<
             if (activeDirFilter && anchorDir !== activeDirFilter) continue;
             place(
               {
-                key: `rs-${realm.id}-${ai}`,
+                key: `rs-${realm.id}-${ai}-l${curLang}`,
                 kind: 'realm-script',
                 realmId: realm.id,
+                anchorIndex: ai,
                 lon: anchor.lon,
                 lat: anchor.lat,
                 text: anchor.text,
@@ -2455,6 +2552,7 @@ export const WorldProvincesGlobeMap = forwardRef<
     naProvsData,
     selectedInfo,
     directionFilter,
+    lang,
     syncLayers,
     syncProjectedLabels,
     onZoomChange,
@@ -2509,7 +2607,7 @@ export const WorldProvincesGlobeMap = forwardRef<
         className={`w-full h-full cursor-grab active:cursor-grabbing ${
           projectionMode === 'atlas' ? 'invisible pointer-events-none' : ''
         }`}
-        aria-label="Interactive 3D globe of Provinces, Region States, and Worldly Realms"
+        aria-label={ui.globeAria}
       />
 
       {projectionMode === 'atlas' && (
@@ -2546,14 +2644,14 @@ export const WorldProvincesGlobeMap = forwardRef<
           type="button"
           onClick={() => setDirectionFilter(null)}
           className="absolute top-16 left-1/2 -translate-x-1/2 z-25 flex items-center gap-1.5 px-3 py-1 rounded bg-[#8B1A1A] text-[#FAF8F4] text-xs font-medium shadow-md hover:bg-[#6B1818] cursor-pointer transition-colors"
-          aria-label="Clear writing direction filter"
+          aria-label={ui.clearDirectionFilterAria}
         >
           <span>
             {directionFilter === 'rtl'
-              ? '← Right-to-left scripts only'
+              ? ui.filterRtlOnly
               : directionFilter === 'ttb'
-              ? '↓ Top-to-bottom scripts only'
-              : '→ Left-to-right scripts only'}
+              ? ui.filterTtbOnly
+              : ui.filterLtrOnly}
           </span>
           <X className="w-3.5 h-3.5 opacity-90" />
         </button>
@@ -2562,7 +2660,7 @@ export const WorldProvincesGlobeMap = forwardRef<
       {/* Subtle loading indicator only during initial dataset fetch */}
       {dataLoading && (
         <div className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 rounded bg-[#FAF8F4]/95 border border-[#C9BFAF] text-xs font-medium text-[#3F3A34] shadow-xs">
-          Loading global atlas layers…
+          {ui.loadingAtlas}
         </div>
       )}
 
@@ -2605,20 +2703,21 @@ export const WorldProvincesGlobeMap = forwardRef<
           selectedScript.verticalKind,
           selectedScript.direction
         );
+        const localizedScriptName = getLocalizedScriptName(selectedScript.scriptName, lang);
         const dirArrow = selectedDir === 'rtl' ? '←' : selectedDir === 'ttb' ? '↓' : '→';
         const dirActive = directionFilter === selectedDir;
         const dirLabel =
           selectedDir === 'rtl'
             ? dirActive
-              ? 'Showing right-to-left scripts only (click to show all)'
-              : 'Written right to left (click to filter)'
+              ? ui.dirRtlActive
+              : ui.dirRtlInactive
             : selectedDir === 'ttb'
             ? dirActive
-              ? 'Showing top-to-bottom scripts only (click to show all)'
-              : 'Written top to bottom (click to filter)'
+              ? ui.dirTtbActive
+              : ui.dirTtbInactive
             : dirActive
-            ? 'Showing left-to-right scripts only (click to show all)'
-            : 'Written left to right (click to filter)';
+            ? ui.dirLtrActive
+            : ui.dirLtrInactive;
         const dirButton = (
           <button
             type="button"
@@ -2642,7 +2741,7 @@ export const WorldProvincesGlobeMap = forwardRef<
         <div
           ref={scriptScrollRef}
           role="dialog"
-          aria-label={`${selectedScript.scriptName} script details`}
+          aria-label={ui.scriptDetailsAria(localizedScriptName)}
           onScroll={onScriptCardScroll}
           onPointerDown={onScriptCardPointerDown}
           onPointerMove={onScriptCardPointerMove}
@@ -2670,7 +2769,7 @@ export const WorldProvincesGlobeMap = forwardRef<
                     rel="noopener noreferrer"
                     className="hover:underline underline-offset-2 select-text"
                   >
-                    {selectedScript.scriptName}
+                    {localizedScriptName}
                   </a>
                   {' · '}
                   {selectedScript.realmName}
@@ -2679,7 +2778,7 @@ export const WorldProvincesGlobeMap = forwardRef<
               <button
                 type="button"
                 onClick={closeScriptPopup}
-                aria-label="Close script details"
+                aria-label={ui.closeScriptDetails}
                 className="p-1 -mt-0.5 -mr-1 rounded text-[#6A6158] hover:text-[#1A1816] hover:bg-[#ECE5D9] cursor-pointer shrink-0 select-none"
               >
                 <X className="w-3.5 h-3.5" />
@@ -2797,7 +2896,7 @@ export const WorldProvincesGlobeMap = forwardRef<
                   </div>
                   <div className="mt-1.5 pt-1.5 border-t border-[#E6DDD0]">
                     <p className="text-[10px] font-mono uppercase tracking-wider text-[#6A6158] mb-0.5 select-none">
-                      Word etymology
+                      {ui.wordEtymology}
                     </p>
                     <p
                       data-popup-selectable
@@ -2918,7 +3017,7 @@ export const WorldProvincesGlobeMap = forwardRef<
                 </div>
                 <div className="pt-1.5 border-t border-[#E6DDD0]">
                   <p className="text-[10px] font-mono uppercase tracking-wider text-[#6A6158] mb-0.5 select-none">
-                    Word etymology
+                    {ui.wordEtymology}
                   </p>
                   <p
                     data-popup-selectable
@@ -2949,7 +3048,7 @@ export const WorldProvincesGlobeMap = forwardRef<
                             WebkitMaskImage: `url("${maskUrl}")`,
                             maskImage: `url("${maskUrl}")`,
                           }}
-                          aria-label={selectedScript.noteImageLabel || 'phonetic form'}
+                          aria-label={selectedScript.noteImageLabel || ui.phoneticForm}
                         />
                         {selectedScript.noteImageLabel && (
                           <span className="text-xs italic text-[#524A42]">
@@ -2966,7 +3065,7 @@ export const WorldProvincesGlobeMap = forwardRef<
             {/* Script history ALWAYS spans full width starting at the left edge of the card */}
             <div className="pt-1.5 border-t border-[#E6DDD0]">
               <p className="text-[10px] font-mono uppercase tracking-wider text-[#6A6158] mb-0.5 select-none">
-                Script history
+                {ui.scriptHistory}
               </p>
               <p
                 data-popup-selectable
@@ -2979,7 +3078,7 @@ export const WorldProvincesGlobeMap = forwardRef<
 
           <div className="px-3.5 pb-3.5 pt-2 border-t border-[#E6DDD0]">
             <p className="text-[10px] font-mono uppercase tracking-wider text-[#6A6158] mb-1.5 select-none">
-              Breakdown
+              {ui.breakdown}
             </p>
             {selectedScript.syllableBreakdown && selectedScript.syllableBreakdown.length > 0 ? (
               <div className="flex flex-wrap items-start justify-center gap-3 py-0.5">
@@ -3587,7 +3686,7 @@ export const WorldProvincesGlobeMap = forwardRef<
       {selectedInfo && (
         <div
           role="dialog"
-          aria-label={`${selectedInfo.title} details`}
+          aria-label={ui.featureDetailsAria(selectedInfo.title)}
           className="absolute top-20 right-3.5 z-30 w-[300px] sm:w-[345px] max-h-[66vh] overflow-y-auto atlas-scroll bg-[#FAF8F4]/97 backdrop-blur-md border border-[#C2B7A6] rounded shadow-lg p-4 space-y-2.5 select-text"
         >
           <div className="flex items-start justify-between gap-2">
@@ -3599,7 +3698,7 @@ export const WorldProvincesGlobeMap = forwardRef<
                     style={{ backgroundColor: selectedInfo.color }}
                   />
                 )}
-                <span>{selectedInfo.layer}</span>
+                <span>{ui.layerLabels[selectedInfo.layer]}</span>
               </div>
               <h3 className="font-display text-lg font-bold text-[#1A1816] leading-snug mt-0.5 diacritic-safe cursor-text">
                 {selectedInfo.title}
@@ -3637,7 +3736,7 @@ export const WorldProvincesGlobeMap = forwardRef<
             <button
               type="button"
               onClick={() => setSelectedInfo(null)}
-              aria-label="Close details"
+              aria-label={ui.closeDetails}
               className="p-1 rounded text-[#6A6158] hover:text-[#1A1816] hover:bg-[#ECE5D9] cursor-pointer shrink-0 select-none"
             >
               <X className="w-4 h-4" />
@@ -3646,7 +3745,7 @@ export const WorldProvincesGlobeMap = forwardRef<
 
           {typeof selectedInfo.areaKm2 === 'number' && selectedInfo.areaKm2 > 0 && (
             <p className="text-xs font-mono text-[#524B43] tabular-nums cursor-text">
-              Approx. land area: {selectedInfo.areaKm2.toLocaleString('en-CA')} km²
+              {ui.approxLandArea} {selectedInfo.areaKm2.toLocaleString(ui.numberLocale)} km²
             </p>
           )}
 
@@ -3659,7 +3758,7 @@ export const WorldProvincesGlobeMap = forwardRef<
           {selectedInfo.hanziNote && (
             <div className="pt-2 border-t border-[#E2D9C9]">
               <p className="text-[10px] font-mono uppercase tracking-wider text-[#8B1A1A]/80 mb-0.5 select-none">
-                Hanzi choice
+                {ui.hanziChoice}
               </p>
               {renderRichParagraphs(
                 selectedInfo.hanziNote,
